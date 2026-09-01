@@ -2,7 +2,7 @@
 (734) 945-3869 | ariedekraker@gmail.com | linkedin.com/in/arie-dekraker | arieswebsite.com
 
 ## SUMMARY
-Data and analytics professional with a Master's specialization in Data Science and 5+ years of experience building AI-assisted analytics workflows, Python/SQL pipelines, and production applications for business stakeholders. Experienced in converting complex KPI questions into automated tooling and executive-ready insights.
+Data and analytics professional with a Master's specialization in Data Science and 4+ years of experience building AI-assisted analytics workflows, Python/SQL pipelines, and production applications for business stakeholders. Experienced in converting complex KPI questions into automated tooling and executive-ready insights.
 
 ## SKILLS
 **Programming:** Python (NumPy, Pandas, Plotly), SQL, R, JavaScript

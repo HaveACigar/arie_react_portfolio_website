@@ -219,7 +219,7 @@ export default function Intro() {
             justifyContent: "center",
           }}
         >
-          {["6+ Years at Ford", "3.9 GPA", "Master's in Data Science"].map(
+            {["7+ Years at Ford", "3.9 GPA", "Master's in Data Science"].map(
             (stat) => (
               <Chip
                 key={stat}

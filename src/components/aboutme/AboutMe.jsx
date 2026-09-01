@@ -10,7 +10,7 @@ export default function AboutMe() {
   const metrics = [
     { label: "20M+ Requests/mo", desc: "API throughput at Ford" },
     { label: "99.999% Uptime", desc: "Production reliability" },
-    { label: "5+ Years", desc: "Industry experience" },
+    { label: "4+ Years", desc: "Industry experience" },
     { label: "3.9 GPA", desc: "Master's program" },
   ];
 
