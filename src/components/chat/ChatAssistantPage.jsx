@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Avatar,
@@ -143,6 +143,7 @@ export default function ChatAssistantPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const historyLoadVersionRef = useRef(0);
 
   const suggestedPrompts = [
     "What projects best show Arie's data science background?",
@@ -176,18 +177,22 @@ export default function ChatAssistantPage() {
   // Load messages when active session changes
   useEffect(() => {
     async function loadMessages() {
-      if (!user || !activeSessionId || CHAT_API_FALLBACKS.length === 0) return;
-      setMessages([]);
+      const loadVersion = ++historyLoadVersionRef.current;
+      if (busy || !user || !activeSessionId || CHAT_API_FALLBACKS.length === 0) return;
       try {
         const token = await user.getIdToken();
         const data = await authorizedFetch(`/sessions/${activeSessionId}`, token);
-        setMessages(data.messages || []);
+        if (loadVersion === historyLoadVersionRef.current) {
+          setMessages(data.messages || []);
+        }
       } catch (err) {
-        setError(formatFetchError("Unable to load chat history.", err));
+        if (loadVersion === historyLoadVersionRef.current) {
+          setError(formatFetchError("Unable to load chat history.", err));
+        }
       }
     }
     loadMessages();
-  }, [user, activeSessionId]);
+  }, [user, activeSessionId, busy]);
 
   async function sendMessageText(messageText) {
     if (!messageText.trim() || CHAT_API_FALLBACKS.length === 0) return;
@@ -196,11 +201,13 @@ export default function ChatAssistantPage() {
     setBusy(true);
     setError("");
     setNotice("");
-    setMessages((current) => [...current, { id: `local-${Date.now()}`, role: "user", content: outgoing }]);
-
-    // Append an empty assistant message immediately so the user sees it populate
+    const userMessageId = `local-${Date.now()}`;
     const assistantId = `assistant-${Date.now()}`;
-    setMessages((current) => [...current, { id: assistantId, role: "assistant", content: "" }]);
+    setMessages((current) => [
+      ...current,
+      { id: userMessageId, role: "user", content: outgoing },
+      { id: assistantId, role: "assistant", content: "" },
+    ]);
 
     try {
       if (user) {
@@ -214,12 +221,13 @@ export default function ChatAssistantPage() {
         await consumeSSEStream(
           response,
           (delta) => {
-            setMessages((current) => {
-              const copy = [...current];
-              const last = copy[copy.length - 1];
-              copy[copy.length - 1] = { ...last, content: last.content + delta };
-              return copy;
-            });
+            setMessages((current) =>
+              current.map((message) =>
+                message.id === assistantId
+                  ? { ...message, content: message.content + delta }
+                  : message
+              )
+            );
           },
           (sessionId) => {
             setActiveSessionId(sessionId);
@@ -241,18 +249,21 @@ export default function ChatAssistantPage() {
         });
 
         await consumeSSEStream(response, (delta) => {
-          setMessages((current) => {
-            const copy = [...current];
-            const last = copy[copy.length - 1];
-            copy[copy.length - 1] = { ...last, content: last.content + delta };
-            return copy;
-          });
+          setMessages((current) =>
+            current.map((message) =>
+              message.id === assistantId
+                ? { ...message, content: message.content + delta }
+                : message
+            )
+          );
         });
       }
     } catch (err) {
       const message = err?.message || "Unknown error";
       setError(`Unable to send your message right now. ${message}`.trim());
-      setMessages((current) => current.slice(0, -2)); // remove user + empty assistant
+      setMessages((current) =>
+        current.filter((message) => message.id !== userMessageId && message.id !== assistantId)
+      );
       setDraft(outgoing);
     } finally {
       setBusy(false);
@@ -335,7 +346,11 @@ export default function ChatAssistantPage() {
                     <ListItemButton
                       key={session.id}
                       selected={session.id === activeSessionId}
-                      onClick={() => { setError(""); setActiveSessionId(session.id); }}
+                      onClick={() => {
+                        setError("");
+                        setMessages([]);
+                        setActiveSessionId(session.id);
+                      }}
                       sx={{ borderRadius: 2, mb: 0.5 }}
                     >
                       <ListItemText
