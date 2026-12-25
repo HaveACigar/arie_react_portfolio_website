@@ -135,7 +135,7 @@ function formatFetchError(prefix, err) {
 }
 
 export default function ChatAssistantPage() {
-  const { user, loading, authConfigured, signInWithGoogle, signOutUser } = useAuth();
+  const { user, loading, authConfigured, authError, signInWithGoogle, signOutUser } = useAuth();
   const [sessions, setSessions] = useState([]);
   const [activeSessionId, setActiveSessionId] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -369,6 +369,7 @@ export default function ChatAssistantPage() {
               </Alert>
             )}
             {notice && <Alert severity="info" sx={{ mb: 2 }}>{notice}</Alert>}
+            {authError && <Alert severity="error" sx={{ mb: 2 }}>{authError}</Alert>}
             {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
             <Box sx={{ flex: 1, overflowY: "auto", border: "1px solid", borderColor: "divider", borderRadius: 3, p: 2, bgcolor: "background.default" }}>
