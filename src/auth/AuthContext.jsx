@@ -1,5 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { getRedirectResult, onAuthStateChanged, signInWithRedirect, signOut } from "@firebase/auth";
+import {
+  browserLocalPersistence,
+  getRedirectResult,
+  onAuthStateChanged,
+  setPersistence,
+  signInWithRedirect,
+  signOut,
+} from "@firebase/auth";
 import { auth, googleProvider } from "../components/firebase";
 
 const AuthContext = createContext(null);
@@ -15,16 +22,33 @@ export function AuthProvider({ children }) {
       return undefined;
     }
 
-    getRedirectResult(auth).catch((error) => {
-      setAuthError(error?.message || "Unable to complete Google sign-in.");
-      setLoading(false);
-    });
+    let cancelled = false;
+    let unsubscribe = undefined;
 
-    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
-      setUser(nextUser);
-      setLoading(false);
-    });
-    return unsubscribe;
+    async function initializeAuth() {
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+        const result = await getRedirectResult(auth);
+        if (cancelled) return;
+        if (result?.user) setUser(result.user);
+      } catch (error) {
+        if (!cancelled) {
+          setAuthError(error?.message || "Unable to complete Google sign-in.");
+        }
+      }
+
+      if (cancelled) return;
+      unsubscribe = onAuthStateChanged(auth, (nextUser) => {
+        setUser(nextUser);
+        setLoading(false);
+      });
+    }
+
+    initializeAuth();
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
   }, []);
 
   const value = useMemo(() => ({
