@@ -2,7 +2,6 @@
 name = "rag-ops-platform"
 version = "0.1.0"
 description = "Production-style RAG API with guardrails, evaluation, and telemetry"
-readme = ""
 requires-python = ">=3.10"
 dependencies = [
   "fastapi>=0.115.0",
@@ -26,3 +25,6 @@ dev = [
 [build-system]
 requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]

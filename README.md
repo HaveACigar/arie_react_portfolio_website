@@ -4,6 +4,14 @@ A modern, responsive portfolio site built with React showcasing my professional 
 
 **Live:** [https://www.arieswebsite.com](https://www.arieswebsite.com)
 
+## Repository Knowledge Base
+
+For future code or integration work, start with
+[PROJECT_KNOWLEDGE.md](PROJECT_KNOWLEDGE.md). It records the architecture,
+environment-variable contract, external connections, deployment invariants,
+and focused verification commands so contributors do not need to rescan the
+entire repository. Copy [.env.example](.env.example) to `.env` for local builds.
+
 ## Features
 
 - **Interactive Home Page** — Hero section with typing animation, stat highlights, and call-to-action buttons
@@ -12,7 +20,7 @@ A modern, responsive portfolio site built with React showcasing my professional 
 - **Projects** — Portfolio of data science and engineering projects with live links and status badges
 - **Education** — Degree details with relevant coursework
 - **Specialty Pages** — Dedicated pages for [Data Science & Analysis](/data-science) and [Backend Software Engineering](/software-engineering), each with filtered experience, skills, and projects
-- **Contact Form** — Firebase-powered contact form with reCAPTCHA
+- **Contact Form** — EmailJS-powered contact form with reCAPTCHA
 - **Dark Mode** — Toggle between light and dark themes
 - **Mobile Responsive** — Fully responsive across all screen sizes
 
@@ -20,7 +28,8 @@ A modern, responsive portfolio site built with React showcasing my professional 
 
 - **Framework:** React 18 with React Router 6
 - **UI:** Material UI (MUI) 7, SCSS
-- **Backend Services:** Firebase (Firestore for contact form, Analytics)
+- **Client Services:** EmailJS, Firebase Authentication and Analytics
+- **Connected Services:** ArieAI Cloud Run API and hosted project demos
 - **Hosting:** Google Cloud App Engine
 - **Animations:** ityped for typing effects
 
@@ -28,7 +37,7 @@ A modern, responsive portfolio site built with React showcasing my professional 
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 24.12+
 - A `.env` file with Firebase configuration (see [GCP_DEPLOY.md](GCP_DEPLOY.md))
 
 ### Install & Run Locally
@@ -43,22 +52,16 @@ Opens [http://localhost:3000](http://localhost:3000) in your browser.
 ### Build for Production
 
 ```bash
-npm run build
+npm run build:site
 ```
 
 Creates an optimized production build in the `build/` folder.
 
-## Auto-Sync Resume From Portfolio
+## Resume Sync (Manual Only)
 
-The resume source `resume/Arie_Resume_general.md` can be auto-updated from `src/data.js` so the `PROJECTS` section always highlights the most technical projects aligned with your current role.
+The resume source `resume/Arie_Resume_general.md` can be updated from `src/data.js` when you explicitly run the sync command.
 
-### One-time setup
-
-```bash
-npm run setup:hooks
-```
-
-This enables the tracked git hook in `.githooks/pre-commit`.
+The website download button serves `public/Arie_Resume.pdf` (fixed canonical file) so resume-generation tooling does not change the file your visitors download.
 
 ### Manual sync
 
@@ -70,8 +73,6 @@ What it does:
 - scores and selects top technical projects from `personalProjects` in `src/data.js`
 - rewrites the `## PROJECTS` section in `resume/Arie_Resume_general.md`
 - regenerates `public/Arie_Resume_general.pdf` (if `pandoc` is available)
-
-After setup, the sync runs automatically before each commit.
 
 ## Deployment
 

@@ -20,7 +20,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import LoginIcon from "@mui/icons-material/Login";
 import { useAuth } from "../../auth/AuthContext";
 
-const CHAT_API_URL = process.env.REACT_APP_CHAT_API_URL;
+const CHAT_API_URL = import.meta.env.VITE_CHAT_API_URL;
 const CHAT_API_FALLBACKS = Array.from(new Set([
   CHAT_API_URL,
   "https://site-knowledge-chat-api-v7z4vnunqa-uc.a.run.app",
@@ -135,7 +135,7 @@ function formatFetchError(prefix, err) {
 }
 
 export default function ChatAssistantPage() {
-  const { user, loading, signInWithGoogle, signOutUser } = useAuth();
+  const { user, loading, authConfigured, signInWithGoogle, signOutUser } = useAuth();
   const [sessions, setSessions] = useState([]);
   const [activeSessionId, setActiveSessionId] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -299,8 +299,16 @@ export default function ChatAssistantPage() {
                 <Typography variant="body2" color="text.secondary">
                   Sign in with Google to save and revisit your chats.
                 </Typography>
-                <Button variant="contained" startIcon={<LoginIcon />} onClick={signInWithGoogle} sx={{ textTransform: "none" }}>
-                  Sign in to save chats
+                <Button
+                  variant="contained"
+                  startIcon={<LoginIcon />}
+                  onClick={() => {
+                    signInWithGoogle().catch((err) => setError(err?.message || "Sign-in is unavailable."));
+                  }}
+                  disabled={!authConfigured}
+                  sx={{ textTransform: "none" }}
+                >
+                  {authConfigured ? "Sign in to save chats" : "Sign-in unavailable in this build"}
                 </Button>
               </Stack>
             ) : (
@@ -357,7 +365,7 @@ export default function ChatAssistantPage() {
             )}
             {CHAT_API_FALLBACKS.length === 0 && (
               <Alert severity="warning" sx={{ mb: 2 }}>
-                Chat API is not configured. Add <code>REACT_APP_CHAT_API_URL</code> to the frontend environment.
+                Chat API is not configured. Add <code>VITE_CHAT_API_URL</code> to the frontend environment.
               </Alert>
             )}
             {notice && <Alert severity="info" sx={{ mb: 2 }}>{notice}</Alert>}

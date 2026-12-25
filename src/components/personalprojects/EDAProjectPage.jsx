@@ -35,7 +35,7 @@ export default function EDAProjectPage() {
   const accent = darkMode ? "#90caf9" : "#1976d2";
   const cardBg = darkMode ? "#2a2a2a" : "#fff";
   const cardBorder = darkMode ? "1px solid #444" : "1px solid #e3f0ff";
-  const dashboardUrl = project.liveDemo || process.env.REACT_APP_EDA_DASHBOARD_URL;
+  const dashboardUrl = project.liveDemo || import.meta.env.VITE_EDA_DASHBOARD_URL;
 
   // ── Data quality issues tackled — shown as a visual checklist ──
   const dataQualityIssues = [

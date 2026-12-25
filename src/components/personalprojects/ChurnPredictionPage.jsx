@@ -29,7 +29,7 @@ export default function ChurnPredictionPage() {
   const cardBg     = darkMode ? "#2a2a2a" : "#fff";
   const cardBorder = darkMode ? "1px solid #444" : "1px solid #e3f0ff";
 
-  const dashboardUrl = project.liveDemo || process.env.REACT_APP_CHURN_DASHBOARD_URL;
+  const dashboardUrl = project.liveDemo || import.meta.env.VITE_CHURN_DASHBOARD_URL;
 
   const pipelineSteps = [
     "TotalCharges coerced to numeric; 11 whitespace-valued rows filled with median",

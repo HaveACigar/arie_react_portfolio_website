@@ -38,11 +38,14 @@ export default function Intro() {
         sx={{ minHeight: "70vh", width: "100%", py: 6 }}
       >
         <Avatar
-          src="assets/Arie_Profile_Pic.jpg"
+          src="assets/Arie_Profile_Pic_Night.jpg"
           alt="Arie DeKraker"
           sx={{
             width: 160,
             height: 160,
+            "& img": {
+              objectPosition: "50% 58%",
+            },
             boxShadow: 4,
             mb: 3,
             border: darkMode
@@ -253,7 +256,7 @@ export default function Intro() {
             variant="outlined"
             color="primary"
             startIcon={<DownloadIcon />}
-            href={process.env.PUBLIC_URL ? `${process.env.PUBLIC_URL}/Arie_Resume.pdf` : "/Arie_Resume.pdf"}
+            href={`${import.meta.env.BASE_URL}Arie_Resume.pdf`}
             download
             sx={{ fontWeight: 600, px: 3, py: 1.2, borderRadius: 2 }}
           >

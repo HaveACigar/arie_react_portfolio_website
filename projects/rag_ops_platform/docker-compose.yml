@@ -13,6 +13,7 @@ services:
       RAG_CORS_ORIGINS: http://localhost:4173,http://127.0.0.1:4173
       RAG_RETRIEVAL_BACKEND: pgvector
       RAG_MAX_CONTEXT_DOCS: "4"
+      RAG_ADMIN_API_KEY: ${RAG_ADMIN_API_KEY:-}
       RAG_PGVECTOR_DSN: postgresql://postgres:postgres@rag-db:5432/rag_ops
       RAG_PGVECTOR_TABLE: documents
       RAG_OPENAI_API_KEY: ${RAG_OPENAI_API_KEY:-}

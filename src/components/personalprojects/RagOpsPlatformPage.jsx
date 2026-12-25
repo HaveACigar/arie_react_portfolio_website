@@ -27,7 +27,7 @@ import { personalProjects } from "../../data";
 import StorytellingGuide from "./StorytellingGuide";
 import "./personalProjects.scss";
 
-const RAG_API_BASE_URL = process.env.REACT_APP_RAG_OPS_API_URL?.trim() || "";
+const RAG_API_BASE_URL = import.meta.env.VITE_RAG_OPS_API_URL?.trim() || "";
 
 const DEMO_CASES = [
   {
@@ -170,7 +170,7 @@ export default function RagOpsPlatformPage() {
     async function bootstrapLiveMode() {
       if (!RAG_API_BASE_URL) {
         setConnection({ mode: "demo", environment: null, reason: "No API URL configured" });
-        setStatusText("Demo mode: set REACT_APP_RAG_OPS_API_URL to connect the live backend.");
+        setStatusText("Demo mode: set VITE_RAG_OPS_API_URL to connect the live backend.");
         return;
       }
 

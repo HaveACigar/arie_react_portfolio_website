@@ -1,8 +1,12 @@
 from fastapi.testclient import TestClient
+from app.config import settings
 from app.main import app
 
 
 client = TestClient(app)
+ADMIN_KEY = "test-admin-key"
+ADMIN_HEADERS = {"X-RAG-Admin-Key": ADMIN_KEY}
+settings.admin_api_key = ADMIN_KEY
 
 
 def test_health() -> None:
@@ -15,6 +19,7 @@ def test_health() -> None:
 def test_ingest_and_ask() -> None:
     ingest_response = client.post(
         "/ingest",
+        headers=ADMIN_HEADERS,
         json={
             "documents": [
                 {
@@ -48,6 +53,7 @@ def test_stream_and_judge_eval() -> None:
 
     judge_response = client.post(
         "/eval/judge",
+        headers=ADMIN_HEADERS,
         json={
             "cases": [
                 {
@@ -66,6 +72,7 @@ def test_stream_and_judge_eval() -> None:
 def test_source_filtered_retrieval() -> None:
     ingest_response = client.post(
         "/ingest",
+        headers=ADMIN_HEADERS,
         json={
             "documents": [
                 {
@@ -104,6 +111,7 @@ def test_source_filtered_retrieval() -> None:
 def test_auto_route_sources_when_filters_empty() -> None:
     ingest_response = client.post(
         "/ingest",
+        headers=ADMIN_HEADERS,
         json={
             "documents": [
                 {
@@ -139,3 +147,29 @@ def test_auto_route_sources_when_filters_empty() -> None:
     assert all(citation["source"] == "sec_companyfacts" for citation in body["citations"])
     assert body["routed_sources"] == ["sec_companyfacts"]
     assert body["applied_source_filters"] == ["sec_companyfacts"]
+
+
+def test_admin_routes_require_authentication() -> None:
+    routes = [
+        ("/ingest", {"documents": []}),
+        ("/eval/run", {"cases": []}),
+        ("/eval/judge", {"cases": []}),
+    ]
+
+    for path, payload in routes:
+        missing = client.post(path, json=payload)
+        invalid = client.post(path, headers={"X-RAG-Admin-Key": "wrong-key"}, json=payload)
+        assert missing.status_code == 401
+        assert invalid.status_code == 401
+
+
+def test_admin_routes_fail_closed_when_key_is_unconfigured(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "admin_api_key", None)
+
+    response = client.post(
+        "/ingest",
+        headers=ADMIN_HEADERS,
+        json={"documents": []},
+    )
+
+    assert response.status_code == 503

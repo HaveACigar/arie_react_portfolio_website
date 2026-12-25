@@ -27,7 +27,25 @@ import FitnessLogRoutePage from "./components/personalprojects/FitnessLogRoutePa
 import "./app.scss";
 import { useContext, useEffect } from "react";
 import { ThemeContext } from "./context";
-import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
+import { GoogleReCaptchaContext, GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
+
+function ReCaptchaBoundary({ children }) {
+  const reCaptchaKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
+
+  if (!reCaptchaKey) {
+    return (
+      <GoogleReCaptchaContext.Provider value={{ executeRecaptcha: undefined, container: undefined }}>
+        {children}
+      </GoogleReCaptchaContext.Provider>
+    );
+  }
+
+  return (
+    <GoogleReCaptchaProvider reCaptchaKey={reCaptchaKey}>
+      {children}
+    </GoogleReCaptchaProvider>
+  );
+}
 
 function ScrollRevealObserver() {
   const location = useLocation();
@@ -68,7 +86,7 @@ function App() {
 
   return (
     <div className={`app ${darkMode ? "theme-dark" : "theme-light"}`}>
-      <GoogleReCaptchaProvider reCaptchaKey={process.env.REACT_APP_RECAPTCHA_SITE_KEY}>
+      <ReCaptchaBoundary>
         <Router>
           <ScrollRevealObserver />
           <Routes>
@@ -210,7 +228,7 @@ function App() {
           } />
           </Routes>
         </Router>
-      </GoogleReCaptchaProvider>
+      </ReCaptchaBoundary>
     </div>
   );
 }
