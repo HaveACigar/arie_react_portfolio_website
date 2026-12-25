@@ -88,7 +88,9 @@ in the backend service or GitHub Actions environment where required.
 
 - Route: `/assistant`; `/assist` redirects there.
 - Google sign-in uses `signInWithPopup` first and falls back to
-  `signInWithRedirect` only for `auth/popup-blocked`.
+  `signInWithRedirect` only for `auth/popup-blocked`. The SPA handler must use
+  `Cross-Origin-Opener-Policy: unsafe-none` so Firebase can observe popup
+  completion; retain the CSP, HSTS, and other security headers.
 - Anonymous clients use `POST /chat/public/stream`.
 - Google-signed-in clients use Firebase ID tokens on:
   - `GET /sessions`
