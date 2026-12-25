@@ -23,7 +23,7 @@ Start here, then inspect only the files relevant to the task.
   `meta-method-216117`.
 - GitHub Actions deploys on every push to `main`.
 - EmailJS sends contact submissions.
-- Firebase provides redirect-based Google sign-in and analytics.
+- Firebase provides popup-first Google sign-in with redirect fallback and analytics.
 - The ArieAI frontend calls a separate Cloud Run FastAPI service.
 - Several project pages embed or link to separately deployed Cloud Run apps.
 - There are no custom inbound webhook handlers in this repository. The only
@@ -87,8 +87,8 @@ in the backend service or GitHub Actions environment where required.
 ### ArieAI assistant
 
 - Route: `/assistant`; `/assist` redirects there.
-- Google sign-in uses `signInWithRedirect`; do not replace it with popup auth
-  without validating popup/CSP behavior across strict browsers.
+- Google sign-in uses `signInWithPopup` first and falls back to
+  `signInWithRedirect` only for `auth/popup-blocked`.
 - Anonymous clients use `POST /chat/public/stream`.
 - Google-signed-in clients use Firebase ID tokens on:
   - `GET /sessions`

@@ -4,6 +4,7 @@ import {
   getRedirectResult,
   onAuthStateChanged,
   setPersistence,
+  signInWithPopup,
   signInWithRedirect,
   signOut,
 } from "@firebase/auth";
@@ -56,11 +57,20 @@ export function AuthProvider({ children }) {
     loading,
     authError,
     authConfigured: Boolean(auth),
-    signInWithGoogle: () => {
+    signInWithGoogle: async () => {
       if (!auth || !googleProvider) {
-        return Promise.reject(new Error("Firebase authentication is not configured for this build."));
+        throw new Error("Firebase authentication is not configured for this build.");
       }
-      return signInWithRedirect(auth, googleProvider);
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        setUser(result.user);
+        return result;
+      } catch (error) {
+        if (error?.code === "auth/popup-blocked") {
+          return signInWithRedirect(auth, googleProvider);
+        }
+        throw error;
+      }
     },
     signOutUser: () => auth ? signOut(auth) : Promise.resolve(),
   }), [user, loading, authError]);
