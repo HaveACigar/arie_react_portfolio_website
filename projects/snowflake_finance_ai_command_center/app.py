@@ -132,10 +132,10 @@ with tabs[0]:
         title="Estimated upside/downside impact vs latest month",
         template="plotly_dark",
     )
-    st.plotly_chart(scenario_chart, use_container_width=True)
+    st.plotly_chart(scenario_chart, width="stretch")
     st.dataframe(
         scenarios[["scenario", "projected_arr", "projected_cash", "projected_open_ar", "projected_nrr_pct"]],
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -149,7 +149,7 @@ with tabs[0]:
         title="Months requiring manual review (Robust multivariate KPI score)",
         template="plotly_dark",
     )
-    st.plotly_chart(anomaly_chart, use_container_width=True)
+    st.plotly_chart(anomaly_chart, width="stretch")
     st.caption(
         "Anomaly flags prioritize review; they do not replace finance judgment. "
         "The score uses median absolute deviation across monthly KPI dimensions to identify unusual combinations."
@@ -166,7 +166,7 @@ with tabs[1]:
             template="plotly_dark",
             title="Monthly ARR, Cash Collection, and Open A/R",
         )
-        st.plotly_chart(trend, use_container_width=True)
+        st.plotly_chart(trend, width="stretch")
     with right:
         rates = px.bar(
             kpis,
@@ -176,7 +176,7 @@ with tabs[1]:
             template="plotly_dark",
             title="Retention and Churn Trends",
         )
-        st.plotly_chart(rates, use_container_width=True)
+        st.plotly_chart(rates, width="stretch")
 
     # Revenue Waterfall - showing expansion/contraction/churn drivers
     waterfall_data = kpis.tail(12).copy()
@@ -250,9 +250,9 @@ with tabs[1]:
             template="plotly_dark",
             height=500,
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
-    st.dataframe(kpis.tail(6), use_container_width=True, hide_index=True)
+    st.dataframe(kpis.tail(6), width="stretch", hide_index=True)
 
 with tabs[2]:
     left, right = st.columns(2)
@@ -265,7 +265,7 @@ with tabs[2]:
             template="plotly_dark",
             title="Forecast vs Actual Variance Bridge",
         )
-        st.plotly_chart(variance_plot, use_container_width=True)
+        st.plotly_chart(variance_plot, width="stretch")
 
     with right:
         nrr_plot = px.line(
@@ -276,13 +276,13 @@ with tabs[2]:
             template="plotly_dark",
             title="NRR Actual vs Forecast",
         )
-        st.plotly_chart(nrr_plot, use_container_width=True)
+        st.plotly_chart(nrr_plot, width="stretch")
 
-    st.dataframe(variance.tail(8), use_container_width=True, hide_index=True)
+    st.dataframe(variance.tail(8), width="stretch", hide_index=True)
 
 with tabs[3]:
     st.markdown("### Highest-Risk Accounts")
-    st.dataframe(risks.head(15), use_container_width=True, hide_index=True)
+    st.dataframe(risks.head(15), width="stretch", hide_index=True)
 
     risk_plot = px.scatter(
         risks.head(40),
@@ -294,7 +294,7 @@ with tabs[3]:
         template="plotly_dark",
         title="Risk Prioritization: Low Adoption + Open A/R + Near-Term Renewal",
     )
-    st.plotly_chart(risk_plot, use_container_width=True)
+    st.plotly_chart(risk_plot, width="stretch")
 
 with tabs[4]:
     st.markdown("### Segment and Region Performance Drilldown")
@@ -337,7 +337,7 @@ with tabs[4]:
         title=f"Latest Month {selected_metric} by {agg_dim.title()}",
         text_auto=True,
     )
-    st.plotly_chart(chart, use_container_width=True)
+    st.plotly_chart(chart, width="stretch")
 
     cross = (
         latest_events.groupby(["segment", "region"], as_index=False)
@@ -349,9 +349,9 @@ with tabs[4]:
         )
         .sort_values("arr", ascending=False)
     )
-    st.dataframe(grouped, use_container_width=True, hide_index=True)
+    st.dataframe(grouped, width="stretch", hide_index=True)
     st.markdown("#### Segment x Region Matrix")
-    st.dataframe(cross, use_container_width=True, hide_index=True)
+    st.dataframe(cross, width="stretch", hide_index=True)
 
 with tabs[5]:
     st.markdown("### AI-Ready Executive Narrative")
@@ -381,4 +381,4 @@ with tabs[6]:
 
 with tabs[7]:
     st.markdown("### Billing Event Sample")
-    st.dataframe(events.head(25), use_container_width=True, hide_index=True)
+    st.dataframe(events.head(25), width="stretch", hide_index=True)
