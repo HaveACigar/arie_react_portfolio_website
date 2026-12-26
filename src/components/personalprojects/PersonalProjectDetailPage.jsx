@@ -12,6 +12,7 @@ import { personalProjects } from "../../data";
 import EmbeddedAppFrame from "./EmbeddedAppFrame";
 import StorytellingGuide from "./StorytellingGuide";
 import "./personalProjects.scss";
+import { getProjectInsight } from "./projectInsights";
 
 export default function PersonalProjectDetailPage() {
   const { projectId } = useParams();
@@ -87,6 +88,7 @@ export default function PersonalProjectDetailPage() {
   const liveDemoLabel = project.liveDemoLabel || "Open Live App";
   const embedUrl = project.embedUrl || liveDemoUrl;
   const showEmbed = Boolean(embedUrl) && !project.hideEmbed;
+  const projectInsight = getProjectInsight(project);
 
   return (
     <Box
@@ -197,6 +199,37 @@ export default function PersonalProjectDetailPage() {
             />
           ))}
         </Box>
+
+        <Paper
+          elevation={2}
+          sx={{
+            p: 3,
+            borderRadius: 3,
+            background: darkMode ? "#102a1c" : "#f0fdf4",
+            border: darkMode ? "1px solid #166534" : "1px solid #bbf7d0",
+            mb: 5,
+          }}
+        >
+          <Typography variant="h5" sx={{ fontWeight: 800, color: darkMode ? "#86efac" : "#166534", mb: 2 }}>
+            Decision Brief
+          </Typography>
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" }, gap: 2 }}>
+            {[
+              ["Decision", projectInsight.decision],
+              ["Evidence", projectInsight.evidence],
+              ["Best fit", projectInsight.audience],
+            ].map(([label, value]) => (
+              <Box key={label}>
+                <Typography variant="overline" sx={{ fontWeight: 800, color: darkMode ? "#86efac" : "#15803d" }}>
+                  {label}
+                </Typography>
+                <Typography variant="body2" sx={{ lineHeight: 1.65, color: darkMode ? "#dcfce7" : "#14532d" }}>
+                  {value}
+                </Typography>
+              </Box>
+            ))}
+          </Box>
+        </Paper>
 
         {project.highlights && (
           <>

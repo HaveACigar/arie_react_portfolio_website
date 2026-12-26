@@ -1,13 +1,14 @@
-import { useContext } from "react";
+import { useContext, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  Box, Typography, Paper, Chip, Button,
+  Box, Typography, Paper, Chip, Button, Stack, TextField,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ScienceIcon from "@mui/icons-material/Science";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import { ThemeContext } from "../../context";
 import { personalProjects } from "../../data";
+import { getProjectInsight, getProjectTypes } from "./projectInsights";
 import "./personalProjects.scss";
 
 /**
@@ -20,6 +21,25 @@ import "./personalProjects.scss";
 export default function PersonalProjects() {
   const theme = useContext(ThemeContext);
   const darkMode = theme.state.darkMode;
+  const [query, setQuery] = useState("");
+  const [selectedType, setSelectedType] = useState("All");
+  const projectTypes = useMemo(() => getProjectTypes(personalProjects), []);
+  const visibleProjects = useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase();
+    return personalProjects.filter((project) => {
+      const insight = getProjectInsight(project);
+      const typeMatch = selectedType === "All" || insight.type === selectedType;
+      const searchText = [
+        project.title,
+        project.subtitle,
+        project.description,
+        insight.decision,
+        insight.audience,
+        ...(project.tech || []),
+      ].join(" ").toLowerCase();
+      return typeMatch && (!normalizedQuery || searchText.includes(normalizedQuery));
+    });
+  }, [query, selectedType]);
 
   return (
     <Box
@@ -67,11 +87,47 @@ export default function PersonalProjects() {
               lineHeight: 1.7,
             }}
           >
-            Independent projects designed to showcase each skillset vital to a
-            Data Scientist — from data wrangling and statistical analysis to
-            machine learning, NLP, and MLOps.
+            Explore the decision each project supports, the evidence it produces,
+            and the audience it helps. Search by outcome or filter by capability
+            to find the most relevant work quickly.
           </Typography>
         </Box>
+
+        <Paper
+          elevation={1}
+          sx={{
+            p: 2.5,
+            mb: 3,
+            borderRadius: 3,
+            background: darkMode ? "#20252c" : "#fff",
+            border: darkMode ? "1px solid #334155" : "1px solid #dbeafe",
+          }}
+        >
+          <TextField
+            fullWidth
+            size="small"
+            label="Search by skill, outcome, technology, or audience"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            sx={{ mb: 2 }}
+          />
+          <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
+            {projectTypes.map((type) => (
+              <Chip
+                key={type}
+                label={type}
+                clickable
+                onClick={() => setSelectedType(type)}
+                color={selectedType === type ? "primary" : "default"}
+                variant={selectedType === type ? "filled" : "outlined"}
+                sx={{ fontWeight: 700 }}
+              />
+            ))}
+          </Stack>
+          <Typography variant="caption" sx={{ mt: 1.5, display: "block", color: darkMode ? "#94a3b8" : "#64748b" }}>
+            Showing {visibleProjects.length} of {personalProjects.length} projects
+          </Typography>
+        </Paper>
 
         {/* Project cards grid */}
         <Box
@@ -81,7 +137,9 @@ export default function PersonalProjects() {
             gap: 3,
           }}
         >
-          {personalProjects.map((project) => (
+          {visibleProjects.map((project) => {
+            const insight = getProjectInsight(project);
+            return (
             <Paper
               key={project.id}
               elevation={3}
@@ -131,6 +189,29 @@ export default function PersonalProjects() {
               >
                 {project.subtitle}
               </Typography>
+
+              <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1, mb: 1.5 }}>
+                <Chip label={insight.type} size="small" color="primary" variant="outlined" sx={{ fontWeight: 700 }} />
+                <Chip label={insight.audience} size="small" sx={{ fontWeight: 600 }} />
+              </Stack>
+
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 1.5,
+                  mb: 2,
+                  borderRadius: 2,
+                  bgcolor: darkMode ? "#152033" : "#eff6ff",
+                  border: darkMode ? "1px solid #334155" : "1px solid #bfdbfe",
+                }}
+              >
+                <Typography variant="caption" sx={{ display: "block", fontWeight: 800, color: darkMode ? "#90caf9" : "#1d4ed8", mb: 0.4 }}>
+                  Decision this project supports
+                </Typography>
+                <Typography variant="body2" sx={{ fontWeight: 600, color: darkMode ? "#dbeafe" : "#1e3a8a", lineHeight: 1.5 }}>
+                  {insight.decision}
+                </Typography>
+              </Paper>
 
               {/* Description */}
               <Typography
@@ -182,8 +263,19 @@ export default function PersonalProjects() {
                 )}
               </Box>
             </Paper>
-          ))}
+          );})}
         </Box>
+
+        {visibleProjects.length === 0 && (
+          <Paper elevation={0} sx={{ p: 4, mt: 3, textAlign: "center", borderRadius: 3 }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, mb: 1 }}>
+              No matching projects
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Try a broader search term or select another capability filter.
+            </Typography>
+          </Paper>
+        )}
 
         {/* Coming soon placeholder for future projects */}
         {personalProjects.length < 10 && (
