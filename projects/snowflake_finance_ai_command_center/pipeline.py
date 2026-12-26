@@ -340,6 +340,135 @@ def run_finance_copilot(
     )
 
 
+def build_decision_insights(
+    kpi_df: pd.DataFrame,
+    risk_df: pd.DataFrame,
+    variance_df: pd.DataFrame,
+) -> list[dict[str, str]]:
+    latest = kpi_df.iloc[-1]
+    latest_var = variance_df.iloc[-1]
+    prior = kpi_df.iloc[-2] if len(kpi_df) > 1 else latest
+    top_risk = risk_df.iloc[0]
+
+    arr_change = float(latest["arr"] - prior["arr"])
+    dso_change = float(latest["dso_days"] - prior["dso_days"])
+    collection_gap = float(latest_var["cash_variance"])
+    open_ar_gap = float(latest_var["ar_variance"])
+
+    arr_tone = "positive" if arr_change >= 0 else "critical"
+    dso_tone = "positive" if dso_change <= 0 else "warning"
+    collection_tone = "positive" if collection_gap >= 0 else "critical"
+    risk_tone = "critical" if float(top_risk["risk_score"]) >= 70 else "warning"
+
+    return [
+        {
+            "tone": arr_tone,
+            "title": "Revenue momentum",
+            "insight": (
+                f"ARR moved {('up' if arr_change >= 0 else 'down')} "
+                f"${abs(arr_change):,.0f} month over month."
+            ),
+            "action": "Track whether expansion is broad-based or concentrated in a small account cohort.",
+        },
+        {
+            "tone": collection_tone,
+            "title": "Cash conversion",
+            "insight": (
+                f"Cash is {_money(collection_gap)} versus forecast; "
+                f"open A/R variance is {_money(open_ar_gap)}."
+            ),
+            "action": "Prioritize overdue accounts with the largest cash impact before revenue interventions.",
+        },
+        {
+            "tone": dso_tone,
+            "title": "Working capital",
+            "insight": f"DSO changed by {dso_change:+.1f} days to {latest['dso_days']:.1f} days.",
+            "action": "Assign an owner and recovery date to every collection delay above the selected policy threshold.",
+        },
+        {
+            "tone": risk_tone,
+            "title": "Renewal exposure",
+            "insight": (
+                f"{top_risk['account_name']} leads the risk queue at "
+                f"{top_risk['risk_score']:.1f} with {_money(float(top_risk['open_ar']))} open A/R."
+            ),
+            "action": "Schedule a joint finance/customer-success review for near-term renewals with weak adoption.",
+        },
+    ]
+
+
+def build_scenario_plan(
+    kpi_df: pd.DataFrame,
+    arr_growth_adjustment_pct: float = 0.0,
+    collection_rate_adjustment_pct: float = 0.0,
+    churn_adjustment_pct: float = 0.0,
+) -> pd.DataFrame:
+    latest = kpi_df.iloc[-1]
+    base_arr = float(latest["arr"])
+    base_cash = float(latest["collected_cash"])
+    base_open_ar = float(latest["open_ar"])
+    base_nrr = float(latest["nrr_pct"])
+
+    scenarios = [
+        ("Downside", -0.04, -0.025, 0.02),
+        ("Base", 0.0, 0.0, 0.0),
+        ("Upside", 0.04, 0.025, -0.015),
+        (
+            "Custom",
+            arr_growth_adjustment_pct / 100.0,
+            collection_rate_adjustment_pct / 100.0,
+            churn_adjustment_pct / 100.0,
+        ),
+    ]
+
+    rows = []
+    for name, growth_rate, collection_rate, churn_rate in scenarios:
+        projected_arr = max(0.0, base_arr * (1.0 + growth_rate - churn_rate))
+        recovered_ar = max(0.0, base_open_ar * max(0.0, collection_rate))
+        projected_cash = max(0.0, base_cash + recovered_ar)
+        projected_open_ar = max(0.0, base_open_ar - recovered_ar)
+        rows.append(
+            {
+                "scenario": name,
+                "projected_arr": projected_arr,
+                "projected_cash": projected_cash,
+                "projected_open_ar": projected_open_ar,
+                "projected_nrr_pct": max(
+                    0.0,
+                    base_nrr + (growth_rate - churn_rate) * 100.0,
+                ),
+                "arr_delta": projected_arr - base_arr,
+                "cash_delta": projected_cash - base_cash,
+                "ar_delta": projected_open_ar - base_open_ar,
+            }
+        )
+
+    return pd.DataFrame(rows)
+
+
+def flag_kpi_anomalies(kpi_df: pd.DataFrame) -> pd.DataFrame:
+    features = [
+        "arr",
+        "nrr_pct",
+        "dso_days",
+        "open_ar",
+        "collected_cash",
+    ]
+    result = kpi_df[["month", *features]].copy()
+    if len(result) < 6:
+        result["anomaly_score"] = 0.0
+        result["is_anomaly"] = False
+        return result
+
+    medians = result[features].median()
+    absolute_deviation = (result[features] - medians).abs()
+    mad = absolute_deviation.median().replace(0, np.nan)
+    robust_z_scores = (absolute_deviation / (1.4826 * mad)).fillna(0.0)
+    result["anomaly_score"] = robust_z_scores.max(axis=1)
+    result["is_anomaly"] = result["anomaly_score"] >= 2.5
+    return result
+
+
 def build_demo_frames(seed: int = 21) -> dict[str, pd.DataFrame]:
     billing_events = generate_billing_events(seed=seed)
     forecast_plan = generate_finance_forecast(billing_events, seed=seed)

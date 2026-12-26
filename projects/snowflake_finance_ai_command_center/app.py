@@ -6,7 +6,14 @@ import numpy as np
 import plotly.express as px
 import streamlit as st
 
-from pipeline import build_ai_brief, build_demo_frames, run_finance_copilot
+from pipeline import (
+    build_ai_brief,
+    build_decision_insights,
+    build_demo_frames,
+    build_scenario_plan,
+    flag_kpi_anomalies,
+    run_finance_copilot,
+)
 
 
 st.set_page_config(
@@ -39,6 +46,8 @@ variance = frames["mart_finance_variance_bridge"].copy()
 events = frames["billing_events"].copy()
 latest = kpis.iloc[-1]
 latest_var = variance.iloc[-1]
+decision_insights = build_decision_insights(kpis, risks, variance)
+anomalies = flag_kpi_anomalies(kpis)
 
 
 st.title("❄️ Snowflake Finance AI Command Center")
@@ -82,6 +91,7 @@ m7.metric(
 )
 
 tabs = st.tabs([
+    "Decision Cockpit",
     "Executive KPIs",
     "Variance Bridge",
     "Account Risk",
@@ -92,6 +102,60 @@ tabs = st.tabs([
 ])
 
 with tabs[0]:
+    st.markdown("### Decision Cockpit")
+    st.caption("A plain-language view of what changed, why it matters, and which action to take next.")
+
+    insight_columns = st.columns(2)
+    for index, item in enumerate(decision_insights):
+        with insight_columns[index % 2]:
+            with st.container(border=True):
+                st.markdown(f"#### {item['title']}")
+                st.markdown(item["insight"])
+                st.markdown(f"**Recommended action:** {item['action']}")
+
+    st.markdown("#### Scenario Planning")
+    controls = st.columns(3)
+    arr_adjustment = controls[0].slider("ARR growth adjustment (%)", -8.0, 8.0, 0.0, 0.5)
+    collection_adjustment = controls[1].slider("Collection rate adjustment (%)", -8.0, 8.0, 1.0, 0.5)
+    churn_adjustment = controls[2].slider("Churn adjustment (%)", -5.0, 5.0, 0.0, 0.5)
+    scenarios = build_scenario_plan(
+        kpis,
+        arr_growth_adjustment_pct=arr_adjustment,
+        collection_rate_adjustment_pct=collection_adjustment,
+        churn_adjustment_pct=churn_adjustment,
+    )
+    scenario_chart = px.bar(
+        scenarios,
+        x="scenario",
+        y=["arr_delta", "cash_delta"],
+        barmode="group",
+        title="Estimated upside/downside impact vs latest month",
+        template="plotly_dark",
+    )
+    st.plotly_chart(scenario_chart, use_container_width=True)
+    st.dataframe(
+        scenarios[["scenario", "projected_arr", "projected_cash", "projected_open_ar", "projected_nrr_pct"]],
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    st.markdown("#### KPI Anomaly Review")
+    anomaly_chart = px.scatter(
+        anomalies,
+        x="month",
+        y="dso_days",
+        color="is_anomaly",
+        size="anomaly_score",
+        title="Months requiring manual review (Robust multivariate KPI score)",
+        template="plotly_dark",
+    )
+    st.plotly_chart(anomaly_chart, use_container_width=True)
+    st.caption(
+        "Anomaly flags prioritize review; they do not replace finance judgment. "
+        "The score uses median absolute deviation across monthly KPI dimensions to identify unusual combinations."
+    )
+
+with tabs[1]:
     left, right = st.columns(2)
     with left:
         trend = px.line(
@@ -190,7 +254,7 @@ with tabs[0]:
 
     st.dataframe(kpis.tail(6), use_container_width=True, hide_index=True)
 
-with tabs[1]:
+with tabs[2]:
     left, right = st.columns(2)
     with left:
         variance_plot = px.bar(
@@ -216,7 +280,7 @@ with tabs[1]:
 
     st.dataframe(variance.tail(8), use_container_width=True, hide_index=True)
 
-with tabs[2]:
+with tabs[3]:
     st.markdown("### Highest-Risk Accounts")
     st.dataframe(risks.head(15), use_container_width=True, hide_index=True)
 
@@ -232,7 +296,7 @@ with tabs[2]:
     )
     st.plotly_chart(risk_plot, use_container_width=True)
 
-with tabs[3]:
+with tabs[4]:
     st.markdown("### Segment and Region Performance Drilldown")
     latest_month = events["month"].max()
     latest_events = events[events["month"] == latest_month].copy()
@@ -289,7 +353,7 @@ with tabs[3]:
     st.markdown("#### Segment x Region Matrix")
     st.dataframe(cross, use_container_width=True, hide_index=True)
 
-with tabs[4]:
+with tabs[5]:
     st.markdown("### AI-Ready Executive Narrative")
     st.info(build_ai_brief(kpis, risks))
     st.code(
@@ -300,7 +364,7 @@ Return: executive summary, top 5 accounts to review, and recommended analyst fol
         language="text",
     )
 
-with tabs[5]:
+with tabs[6]:
     st.markdown("### Finance Copilot (Curated Mart Grounding)")
     prompt = st.text_input(
         "Ask a finance analytics question",
@@ -315,6 +379,6 @@ with tabs[5]:
     st.markdown("- Which renewals are most at risk in 0-30, 31-60, and 61-90 day buckets?")
     st.markdown("- Which segment or region is driving collections underperformance?")
 
-with tabs[6]:
+with tabs[7]:
     st.markdown("### Billing Event Sample")
     st.dataframe(events.head(25), use_container_width=True, hide_index=True)
