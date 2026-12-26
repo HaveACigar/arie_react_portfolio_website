@@ -11,6 +11,8 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
+import DownloadIcon from "@mui/icons-material/Download";
 import { ThemeContext } from "../../context";
 import { personalProjects } from "../../data";
 import EmbeddedAppFrame from "./EmbeddedAppFrame";
@@ -37,6 +39,24 @@ const STAGES = [
     key: "AI",
     title: "Finance Copilot",
     detail: "Answers are grounded on curated mart outputs only to protect narrative quality.",
+  },
+];
+
+const RECRUITER_PATH = [
+  {
+    step: "1",
+    title: "Start with the decision",
+    detail: "Open the Decision Cockpit to see what changed, why it matters, and the recommended action.",
+  },
+  {
+    step: "2",
+    title: "Stress-test the plan",
+    detail: "Adjust ARR, collection, and churn assumptions to compare downside, base, upside, and custom outcomes.",
+  },
+  {
+    step: "3",
+    title: "Verify the evidence",
+    detail: "Review the account queue, anomaly flags, layered SQL lineage, and exportable executive brief.",
   },
 ];
 
@@ -133,6 +153,46 @@ export default function SnowflakeFinanceAIPage() {
               }}
             />
           </Box>
+
+          <Paper
+            elevation={3}
+            sx={{
+              p: { xs: 2.5, md: 3.5 },
+              borderRadius: 4,
+              mb: 5,
+              background: darkMode
+                ? "linear-gradient(145deg, rgba(20,83,45,0.35), rgba(15,23,42,0.96))"
+                : "linear-gradient(145deg, rgba(220,252,231,0.75), rgba(239,246,255,0.96))",
+              border: darkMode ? "1px solid rgba(74,222,128,0.28)" : "1px solid rgba(34,197,94,0.2)",
+            }}
+          >
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 2 }}>
+              <RocketLaunchIcon sx={{ color: darkMode ? "#86efac" : "#15803d" }} />
+              <Typography variant="h5" sx={{ fontWeight: 850 }}>
+                Recruiter Walkthrough · 3 minutes
+              </Typography>
+            </Box>
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" }, gap: 2 }}>
+              {RECRUITER_PATH.map((item) => (
+                <Paper key={item.step} elevation={0} sx={{ p: 2.2, borderRadius: 3, bgcolor: darkMode ? "rgba(15,23,42,0.74)" : "rgba(255,255,255,0.86)", border: cardBorder }}>
+                  <Typography variant="h4" sx={{ color: darkMode ? "rgba(134,239,172,0.38)" : "rgba(21,128,61,0.24)", fontWeight: 900 }}>
+                    {item.step}
+                  </Typography>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 800, mb: 0.6 }}>
+                    {item.title}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: darkMode ? "#cbd5e1" : "#475569", lineHeight: 1.65 }}>
+                    {item.detail}
+                  </Typography>
+                </Paper>
+              ))}
+            </Box>
+            <Box sx={{ mt: 2.5, display: "flex", gap: 1.5, flexWrap: "wrap" }}>
+              <Chip icon={<DownloadIcon />} label="Downloadable executive decision brief" sx={{ fontWeight: 700 }} />
+              <Chip label="No AI service key required" sx={{ fontWeight: 700 }} />
+              <Chip label="Curated-mart grounded outputs" sx={{ fontWeight: 700 }} />
+            </Box>
+          </Paper>
         </Box>
 
         <Typography variant="h5" sx={{ fontWeight: 700, color: accent, mb: 2 }}>
@@ -192,6 +252,30 @@ export default function SnowflakeFinanceAIPage() {
                     -&gt;
                   </Typography>
                 )}
+              </Box>
+            ))}
+          </Box>
+        </Paper>
+
+        <Typography variant="h5" sx={{ fontWeight: 700, color: accent, mb: 2 }}>
+          Production-Readiness Evidence
+        </Typography>
+        <Paper elevation={2} sx={{ p: 3, borderRadius: 3, background: cardBg, border: cardBorder, mb: 5 }}>
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(4, 1fr)" }, gap: 2 }}>
+            {[
+              ["Deterministic metrics", "KPI definitions trace to layered SQL marts."],
+              ["Decision guardrails", "AI output is grounded to curated tables and labeled as support, not approval."],
+              ["Test coverage", "Scenario, insight, anomaly, and export behavior are covered by automated tests."],
+              ["Deployable demo", "Containerized Streamlit app runs on Cloud Run with a public reviewer workflow."],
+            ].map(([title, detail]) => (
+              <Box key={title}>
+                <CheckCircleIcon sx={{ color: accent, mb: 1 }} />
+                <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 0.6 }}>
+                  {title}
+                </Typography>
+                <Typography variant="body2" sx={{ color: darkMode ? "#cbd5e1" : "#475569", lineHeight: 1.6 }}>
+                  {detail}
+                </Typography>
               </Box>
             ))}
           </Box>

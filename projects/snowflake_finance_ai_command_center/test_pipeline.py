@@ -1,6 +1,6 @@
 import pandas as pd
 
-from pipeline import build_decision_insights, build_scenario_plan, flag_kpi_anomalies
+from pipeline import build_decision_insights, build_recruiter_export, build_scenario_plan, flag_kpi_anomalies
 
 
 def _sample_frames() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
@@ -17,8 +17,8 @@ def _sample_frames() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     )
     variance = pd.DataFrame(
         [
-            {"cash_variance": -2_000, "ar_variance": 5_000},
-            {"cash_variance": 3_000, "ar_variance": -4_000},
+            {"arr_variance": -8_000, "cash_variance": -2_000, "ar_variance": 5_000},
+            {"arr_variance": 12_000, "cash_variance": 3_000, "ar_variance": -4_000},
         ]
     )
     return kpis, risks, variance
@@ -43,3 +43,15 @@ def test_anomaly_flags_handle_short_series() -> None:
     anomalies = flag_kpi_anomalies(kpis)
     assert len(anomalies) == 2
     assert not anomalies["is_anomaly"].any()
+
+
+def test_recruiter_export_contains_decision_and_guardrails() -> None:
+    kpis, risks, variance = _sample_frames()
+    risks = pd.concat(
+        [risks.assign(days_to_renewal=20)],
+        ignore_index=True,
+    )
+    export = build_recruiter_export(kpis, risks, variance)
+    assert "## What changed and what to do" in export
+    assert "## Priority account queue" in export
+    assert "## Interpretation guardrail" in export

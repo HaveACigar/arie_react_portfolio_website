@@ -3,25 +3,26 @@ import { Link } from "react-router-dom";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
 import EngineeringOutlinedIcon from "@mui/icons-material/EngineeringOutlined";
+import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
 import PsychologyAltOutlinedIcon from "@mui/icons-material/PsychologyAltOutlined";
 import RocketLaunchOutlinedIcon from "@mui/icons-material/RocketLaunchOutlined";
 
 const STEPS = [
   {
     number: "01",
-    label: "Start with production AI",
-    detail: "See a live RAG system with retrieval routing, citations, evidence confidence, and operational telemetry.",
-    icon: PsychologyAltOutlinedIcon,
-    href: "/personal-projects/rag-ops-platform",
-    cta: "Open RAG project",
+    label: "Start with finance AI",
+    detail: "See a decision cockpit with finance marts, scenarios, anomaly review, account risk, and executive actions.",
+    icon: AccountTreeOutlinedIcon,
+    href: "/personal-projects/snowflake-finance-ai-command-center",
+    cta: "Open finance AI",
   },
   {
     number: "02",
-    label: "Review decision impact",
-    detail: "Explore the Snowflake-style finance cockpit for KPI scenarios, anomaly review, and recommended actions.",
-    icon: AssessmentOutlinedIcon,
-    href: "/personal-projects/snowflake-finance-ai-command-center",
-    cta: "Open finance cockpit",
+    label: "Verify production AI",
+    detail: "Review a grounded RAG system with persistent retrieval, citations, evidence confidence, and abuse controls.",
+    icon: PsychologyAltOutlinedIcon,
+    href: "/personal-projects/rag-ops-platform",
+    cta: "Open RAG project",
   },
   {
     number: "03",

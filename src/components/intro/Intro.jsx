@@ -3,7 +3,7 @@ import { Box, Typography, Avatar, Button, Chip } from "@mui/material";
 import DownloadIcon from "@mui/icons-material/Download";
 import EmailIcon from "@mui/icons-material/Email";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
-import PsychologyAltIcon from "@mui/icons-material/PsychologyAlt";
+import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import { init } from "ityped";
 import "./intro.scss";
 import { ThemeContext } from "../../context";
@@ -116,7 +116,7 @@ export default function Intro() {
           >
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Chip
-                icon={<PsychologyAltIcon />}
+                icon={<AccountTreeIcon />}
                 label="Featured Build"
                 sx={{
                   mb: 1,
@@ -126,17 +126,17 @@ export default function Intro() {
                 }}
               />
               <Typography variant="h6" sx={{ fontWeight: 800, mb: 0.5 }}>
-                Production RAG Ops Platform
+                Snowflake Finance AI Command Center
               </Typography>
               <Typography variant="body2" sx={{ color: darkMode ? "#c7d2da" : "#4b5563" }}>
-                Multi-source retrieval with streaming answers, source routing, evaluation harnesses, and telemetry-ready observability.
+                Executive finance decisions from curated Snowflake-style marts, scenario planning, anomaly review, and AI-ready narrative outputs.
               </Typography>
             </Box>
             <Button
               variant="contained"
               color="success"
-              startIcon={<PsychologyAltIcon />}
-              href="/personal-projects/rag-ops-platform"
+              startIcon={<AccountTreeIcon />}
+              href="/personal-projects/snowflake-finance-ai-command-center"
               sx={{
                 fontWeight: 700,
                 px: 2.5,
@@ -152,7 +152,7 @@ export default function Intro() {
                 },
               }}
             >
-              Explore RAG Project
+              Explore Finance AI
             </Button>
           </Box>
 

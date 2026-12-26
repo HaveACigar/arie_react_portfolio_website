@@ -10,6 +10,7 @@ from pipeline import (
     build_ai_brief,
     build_decision_insights,
     build_demo_frames,
+    build_recruiter_export,
     build_scenario_plan,
     flag_kpi_anomalies,
     run_finance_copilot,
@@ -62,6 +63,11 @@ with st.sidebar:
     st.markdown("- Analytics engineering patterns: layered SQL marts")
     st.markdown("- AI workflow: executive brief generated from curated KPI + risk views")
     st.markdown("- Snowflake-ready design: straightforward port from local SQL marts to Snowflake schemas")
+    st.markdown("### Recruiter walkthrough")
+    st.markdown("1. Start in **Decision Cockpit**")
+    st.markdown("2. Adjust the scenario assumptions")
+    st.markdown("3. Review the account-risk queue")
+    st.markdown("4. Export the executive brief")
 
 
 m1, m2, m3, m4 = st.columns(4)
@@ -137,6 +143,14 @@ with tabs[0]:
         scenarios[["scenario", "projected_arr", "projected_cash", "projected_open_ar", "projected_nrr_pct"]],
         width="stretch",
         hide_index=True,
+    )
+    recruiter_brief = build_recruiter_export(kpis, risks, variance)
+    st.download_button(
+        "Download executive decision brief",
+        data=recruiter_brief,
+        file_name="snowflake_finance_executive_brief.md",
+        mime="text/markdown",
+        type="primary",
     )
 
     st.markdown("#### KPI Anomaly Review")

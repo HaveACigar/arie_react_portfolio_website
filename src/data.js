@@ -500,14 +500,14 @@ export const personalProjects = [
   {
     id: "snowflake-finance-ai-command-center",
     title: "Snowflake Finance AI Command Center",
-    subtitle: "Finance KPI Marts, Renewal Risk Scoring & AI-Ready Executive Narratives",
+    subtitle: "Finance Decision Intelligence — Snowflake-style Marts, Scenarios & AI Copilot",
     description:
       "Snowflake-style finance analytics project tailored to finance analytics and AI roles. " +
-      "The first version models subscription billing, collections, expansion/contraction, and renewal pressure into layered SQL marts, " +
-      "then surfaces ARR, NRR, DSO, open A/R, account-level risk scoring, and AI-ready executive summaries in an interactive app.",
+      "This project models subscription billing, collections, expansion/contraction, renewal pressure, and forecast plans into layered SQL marts, " +
+      "then turns ARR, NRR, DSO, open A/R, and account risk into a recruiter-friendly decision cockpit with scenario planning, anomaly review, and grounded executive narratives.",
     tech: [
-      "SQL", "Snowflake SQL", "Python", "SQLite", "Pandas", "Streamlit",
-      "Plotly", "Window Functions", "Streams & Tasks", "Finance KPIs",
+      "SQL", "Snowflake SQL", "Python", "SQLite", "Pandas 3", "Streamlit 1.69",
+      "Plotly 7", "Window Functions", "Scenario Analysis", "Anomaly Detection", "Finance KPIs",
     ],
     skillsShowcased: [
       "Finance Analytics",
@@ -553,9 +553,10 @@ export const personalProjects = [
       },
     ],
     highlights: [
-      "ARR growth analysis shows expansion is concentrated in a narrower account cohort than topline numbers imply, surfacing concentration risk that leadership can proactively hedge.",
-      "DSO and open-A/R trend views pinpoint where collections friction is absorbing working capital, giving finance a direct operating lever beyond revenue growth.",
-      "Renewal-risk scoring isolates accounts where support pressure and payment latency overlap, enabling earlier interventions before risk converts into churn.",
+      "Decision Cockpit converts finance KPIs into plain-language what-changed, why-it-matters, and recommended-action cards for faster executive review.",
+      "Scenario planning quantifies downside/base/upside effects on ARR, cash, NRR, and open A/R before leadership commits to a plan.",
+      "Robust anomaly scoring flags unusual monthly KPI combinations for analyst review without presenting ML output as a substitute for finance judgment.",
+      "Account risk and collections queues isolate where payment friction and weak adoption overlap, giving teams a prioritized intervention list.",
     ],
   },
   {

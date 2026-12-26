@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { Box, Typography, Paper, Chip, Button } from "@mui/material";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import GitHubIcon from "@mui/icons-material/GitHub";
+import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
+import PlayCircleOutlineIcon from "@mui/icons-material/PlayCircleOutline";
 import { ThemeContext } from "../../context";
 import { personalProjects } from "../../data";
 
@@ -10,7 +12,7 @@ export default function FeaturedProject() {
   const theme = useContext(ThemeContext);
   const darkMode = theme.state.darkMode;
 
-  const project = personalProjects.find((item) => item.id === "rag-ops-platform");
+  const project = personalProjects.find((item) => item.id === "snowflake-finance-ai-command-center");
 
   if (!project) {
     return null;
@@ -70,7 +72,7 @@ export default function FeaturedProject() {
                 letterSpacing: 1.4,
               }}
             >
-              Featured AI Project
+              Featured AI & Finance Build
             </Typography>
           </Box>
 
@@ -146,6 +148,19 @@ export default function FeaturedProject() {
             >
               View Project Details
             </Button>
+            {project.liveDemo && (
+              <Button
+                href={project.liveDemo}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="contained"
+                color="success"
+                startIcon={<PlayCircleOutlineIcon />}
+                sx={{ textTransform: "none", fontWeight: 700, px: 2.25 }}
+              >
+                Open Live Finance Demo
+              </Button>
+            )}
             <Button
               href={project.github}
               target="_blank"
@@ -157,6 +172,11 @@ export default function FeaturedProject() {
               GitHub
             </Button>
           </Box>
+          <Chip
+            icon={<RocketLaunchIcon />}
+            label="Start here for analytics engineering + applied AI proof"
+            sx={{ mt: 2.5, fontWeight: 700 }}
+          />
         </Box>
       </Paper>
     </Box>

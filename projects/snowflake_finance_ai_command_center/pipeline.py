@@ -510,6 +510,59 @@ def build_ai_brief(kpi_df: pd.DataFrame, risk_df: pd.DataFrame) -> str:
     )
 
 
+def build_recruiter_export(
+    kpi_df: pd.DataFrame,
+    risk_df: pd.DataFrame,
+    variance_df: pd.DataFrame,
+) -> str:
+    latest = kpi_df.iloc[-1]
+    latest_var = variance_df.iloc[-1]
+    insights = build_decision_insights(kpi_df, risk_df, variance_df)
+    top_accounts = risk_df.head(5)
+
+    lines = [
+        "# Snowflake Finance AI Executive Brief",
+        "",
+        "## Current operating picture",
+        f"- ARR: ${latest['arr']:,.0f}",
+        f"- NRR: {latest['nrr_pct']:.1f}%",
+        f"- Open A/R: ${latest['open_ar']:,.0f}",
+        f"- DSO: {latest['dso_days']:.1f} days",
+        f"- ARR variance to forecast: ${latest_var['arr_variance']:,.0f}",
+        f"- Cash variance to forecast: ${latest_var['cash_variance']:,.0f}",
+        "",
+        "## What changed and what to do",
+    ]
+    for item in insights:
+        lines.extend([
+            f"### {item['title']}",
+            item["insight"],
+            f"**Action:** {item['action']}",
+            "",
+        ])
+
+    lines.append("## Priority account queue")
+    for row in top_accounts.itertuples():
+        lines.append(
+            f"- {row.account_name}: risk {row.risk_score:.1f}, "
+            f"open A/R ${row.open_ar:,.0f}, {row.days_to_renewal:.0f} days to renewal"
+        )
+
+    lines.extend([
+        "",
+        "## Architecture proof",
+        "- Bronze: billing events and forecast plan",
+        "- Silver: account-month normalization with windowed revenue movement",
+        "- Gold: finance KPI, variance, and account-risk marts",
+        "- AI: curated-mart grounding for explainable executive narratives",
+        "",
+        "## Interpretation guardrail",
+        "Scenario outputs and anomaly flags are decision-support signals, not forecasts or autonomous approvals. "
+        "A finance owner should validate assumptions, reconcile source totals, and approve interventions.",
+    ])
+    return "\n".join(lines)
+
+
 if __name__ == "__main__":
     frames = build_demo_frames()
     print(frames["mart_finance_kpis"].tail(3).to_string(index=False))
