@@ -41,6 +41,9 @@ def test_ingest_and_ask() -> None:
     body = ask_response.json()
     assert body["blocked"] is False
     assert len(body["citations"]) >= 1
+    assert body["evidence_strength"] in {"limited", "moderate", "strong"}
+    assert 0 <= body["confidence_score"] <= 1
+    assert len(body["suggested_next_steps"]) >= 1
 
 
 def test_stream_and_judge_eval() -> None:

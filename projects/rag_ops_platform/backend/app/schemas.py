@@ -34,6 +34,9 @@ class AskResponse(BaseModel):
     reason: str | None = None
     routed_sources: list[str] = Field(default_factory=list)
     applied_source_filters: list[str] = Field(default_factory=list)
+    evidence_strength: str = "insufficient"
+    confidence_score: float = 0.0
+    suggested_next_steps: list[str] = Field(default_factory=list)
 
 
 class EvalCase(BaseModel):

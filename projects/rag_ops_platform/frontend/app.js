@@ -31,6 +31,9 @@ function renderRouting(metadata) {
     {
       routed_sources: routedSources,
       applied_source_filters: appliedSourceFilters,
+      evidence_strength: metadata.evidence_strength,
+      confidence_score: metadata.confidence_score,
+      suggested_next_steps: metadata.suggested_next_steps,
     },
     null,
     2

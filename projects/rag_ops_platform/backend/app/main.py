@@ -106,6 +106,9 @@ def ask_stream(payload: AskRequest) -> StreamingResponse:
                 "citations": [citation.model_dump() for citation in result.citations],
                 "routed_sources": result.routed_sources,
                 "applied_source_filters": result.applied_source_filters,
+                "evidence_strength": result.evidence_strength,
+                "confidence_score": result.confidence_score,
+                "suggested_next_steps": result.suggested_next_steps,
             },
         )
         yield _sse_event("done", {"blocked": False})

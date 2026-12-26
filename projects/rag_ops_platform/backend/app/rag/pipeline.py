@@ -46,6 +46,35 @@ def _select_top_k(question: str, source_filters: list[str]) -> int:
     return min(top_k, 25)
 
 
+def _build_evidence_summary(
+    citations: list[Citation],
+    applied_source_filters: list[str],
+) -> tuple[str, float, list[str]]:
+    if not citations:
+        return "insufficient", 0.0, [
+            "Ingest more relevant evidence or broaden the source filters.",
+        ]
+
+    unique_sources = {citation.source for citation in citations}
+    mean_relevance = sum(citation.score for citation in citations) / len(citations)
+    source_coverage = min(1.0, len(unique_sources) / max(len(applied_source_filters), 1))
+    density = min(1.0, len(citations) / 5.0)
+    confidence = round(min(1.0, (mean_relevance * 0.55) + (source_coverage * 0.25) + (density * 0.2)), 3)
+    strength = "strong" if confidence >= 0.7 else "moderate" if confidence >= 0.45 else "limited"
+
+    next_steps = []
+    if "nyc_311" in unique_sources:
+        next_steps.append("Compare the leading categories across a second time period before staffing changes.")
+    if "chicago_crimes" in unique_sources:
+        next_steps.append("Segment by district and arrest rate to avoid treating raw incident counts as risk.")
+    if "sec_companyfacts" in unique_sources:
+        next_steps.append("Validate direction and scale against at least two reporting periods.")
+    if not next_steps:
+        next_steps.append("Review the highest-scoring citations before using the answer for a decision.")
+
+    return strength, confidence, next_steps
+
+
 @traceable_op("rag-answer-question")
 def answer_question(
     question: str,
@@ -87,6 +116,10 @@ def answer_question(
         context_chunks.append(doc.text[:1200])
 
     answer = render_answer(question, context_chunks, citations, variant)
+    evidence_strength, confidence_score, suggested_next_steps = _build_evidence_summary(
+        citations,
+        effective_source_filters,
+    )
     return AskResponse(
         answer=answer,
         citations=citations,
@@ -94,4 +127,7 @@ def answer_question(
         reason=None,
         routed_sources=routed_sources,
         applied_source_filters=effective_source_filters,
+        evidence_strength=evidence_strength,
+        confidence_score=confidence_score,
+        suggested_next_steps=suggested_next_steps,
     )

@@ -150,6 +150,11 @@ export default function RagOpsPlatformPage() {
   const [routedSources, setRoutedSources] = useState([]);
   const [appliedFilters, setAppliedFilters] = useState([]);
   const [metrics, setMetrics] = useState(null);
+  const [evidenceSummary, setEvidenceSummary] = useState({
+    strength: "waiting",
+    confidence: null,
+    nextSteps: [],
+  });
   const [statusText, setStatusText] = useState("Checking app mode...");
   const [connection, setConnection] = useState({ mode: RAG_API_BASE_URL ? "checking" : "demo", environment: null, reason: null });
   const demoTimerRef = useRef(null);
@@ -240,6 +245,7 @@ export default function RagOpsPlatformPage() {
     setCitations([]);
     setRoutedSources([]);
     setAppliedFilters([]);
+    setEvidenceSummary({ strength: "waiting", confidence: null, nextSteps: [] });
 
     if (connection.mode === "live") {
       setIsStreaming(true);
@@ -303,6 +309,11 @@ export default function RagOpsPlatformPage() {
               setCitations(parsed.citations || []);
               setRoutedSources(parsed.routed_sources || []);
               setAppliedFilters(parsed.applied_source_filters || []);
+              setEvidenceSummary({
+                strength: parsed.evidence_strength || "available",
+                confidence: parsed.confidence_score ?? null,
+                nextSteps: parsed.suggested_next_steps || [],
+              });
             }
             if (eventName === "blocked") {
               setStatusText(`Blocked by guardrails: ${parsed.reason || "Request blocked."}`);
@@ -339,6 +350,11 @@ export default function RagOpsPlatformPage() {
         setCitations(activeCase.citations);
         setRoutedSources(activeCase.routedSources);
         setAppliedFilters(autoRoute ? activeCase.appliedFilters : ["manual selection"]);
+        setEvidenceSummary({
+          strength: "strong",
+          confidence: Number.parseFloat(activeCase.metrics.evaluation),
+          nextSteps: ["Validate the strongest pattern against a second time period before acting."],
+        });
         setStatusText("Demo answer complete.");
       }
     }, 28);
@@ -543,12 +559,37 @@ export default function RagOpsPlatformPage() {
               <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ flexWrap: "wrap", gap: 1, mb: 2 }}>
                 <Chip icon={<RouteIcon />} label={`Routed: ${(routedSources.length ? routedSources : (autoRoute ? activeCase.routedSources : ["manual mode"])).join(", ")}`} sx={{ fontWeight: 700 }} />
                 <Chip icon={<SourceIcon />} label={`Citations: ${(citations.length || activeCase.citations.length)}`} sx={{ fontWeight: 700 }} />
-                <Chip icon={<VerifiedIcon />} label={connection.mode === "live" ? "Live retrieval" : `Eval score: ${activeCase.metrics.evaluation}`} sx={{ fontWeight: 700 }} />
+                <Chip
+                  icon={<VerifiedIcon />}
+                  label={evidenceSummary.confidence === null
+                    ? "Evidence pending"
+                    : `Evidence: ${evidenceSummary.strength} (${Math.round(evidenceSummary.confidence * 100)}%)`}
+                  sx={{ fontWeight: 700 }}
+                />
               </Stack>
 
               <Typography variant="body2" sx={{ color: darkMode ? "#cbd5e1" : "#475569", mb: 2 }}>
                 {statusText}
               </Typography>
+              {evidenceSummary.nextSteps.length > 0 && (
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: 1.5,
+                    mb: 2,
+                    borderRadius: 2,
+                    bgcolor: darkMode ? "#102a1c" : "#f0fdf4",
+                    border: cardBorder,
+                  }}
+                >
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: secondaryAccent, display: "block", mb: 0.5 }}>
+                    Best next step
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: darkMode ? "#dcfce7" : "#166534" }}>
+                    {evidenceSummary.nextSteps[0]}
+                  </Typography>
+                </Paper>
+              )}
 
               <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr 1fr", md: "repeat(4, 1fr)" }, gap: 1.2 }}>
                 {metricCards.map((item) => (
