@@ -12,6 +12,7 @@ import Experience from "./components/experience/Experience";
 import Education from "./components/education/Education";
 import Projects from "./components/projects/Projects";
 import Footer from "./components/footer/Footer";
+import RecruiterJourney from "./components/RecruiterJourney";
 import PortfolioWorks from "./components/PortfolioWorks";
 import DataSciencePage from "./components/specialty/DataSciencePage";
 import SoftwareEngineeringPage from "./components/specialty/SoftwareEngineeringPage";
@@ -95,6 +96,7 @@ function App() {
               <Topbar/>
               <div className="sections home-sections">
                 <Intro/>
+                <RecruiterJourney darkMode={darkMode} />
                 <FeaturedProject/>
                 <AboutMe/>
                 <Skills/>

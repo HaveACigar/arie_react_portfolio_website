@@ -2,6 +2,8 @@ import { useContext } from "react";
 import { Box, Typography, IconButton, Tooltip } from "@mui/material";
 import EmailIcon from "@mui/icons-material/Email";
 import PhoneIcon from "@mui/icons-material/Phone";
+import LinkedInIcon from "@mui/icons-material/LinkedIn";
+import GitHubIcon from "@mui/icons-material/GitHub";
 import { ThemeContext } from "../../context";
 import { personalInfo } from "../../data";
 import "./footer.scss";
@@ -114,11 +116,7 @@ export default function Footer() {
                 "&:hover": { transform: "translateY(-1px)" },
               }}
             >
-              <img
-                src="assets/linkedin.png"
-                alt="LinkedIn"
-                style={{ width: 24, height: 24 }}
-              />
+              <LinkedInIcon aria-label="LinkedIn" sx={{ color: "#0a66c2", fontSize: 24 }} />
             </IconButton>
           </Tooltip>
           <Tooltip title="GitHub" arrow>
@@ -133,11 +131,7 @@ export default function Footer() {
                 "&:hover": { transform: "translateY(-1px)" },
               }}
             >
-              <img
-                src="assets/github.png"
-                alt="GitHub"
-                style={{ width: 24, height: 24 }}
-              />
+              <GitHubIcon aria-label="GitHub" sx={{ color: darkMode ? "#f8fafc" : "#111827", fontSize: 24 }} />
             </IconButton>
           </Tooltip>
         </Box>

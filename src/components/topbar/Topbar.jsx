@@ -3,6 +3,10 @@ import PersonIcon from "@mui/icons-material/Person";
 import MailIcon from "@mui/icons-material/Mail";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
+import LinkedInIcon from "@mui/icons-material/LinkedIn";
+import GitHubIcon from "@mui/icons-material/GitHub";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import { useState, useContext } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ThemeContext } from "../../context";
@@ -116,12 +120,12 @@ export default function Topbar() {
                     <Stack direction="row" spacing={0} alignItems="center">
                         <Tooltip title="LinkedIn" arrow>
                             <IconButton href="https://www.linkedin.com/in/arie-dekraker/" target="_blank" rel="noopener" size="small" sx={{ '&:hover': { transform: 'translateY(-1px)' } }}>
-                                <img src="assets/linkedin.png" alt="LinkedIn" style={{ width: 24, height: 24 }} />
+                                <LinkedInIcon aria-label="LinkedIn" sx={{ color: "#0a66c2", fontSize: 25 }} />
                             </IconButton>
                         </Tooltip>
                         <Tooltip title="GitHub" arrow>
                             <IconButton href="https://github.com/HaveACigar" target="_blank" rel="noopener" size="small" sx={{ '&:hover': { transform: 'translateY(-1px)' } }}>
-                                <img src="assets/github.png" alt="GitHub" style={{ width: 24, height: 24 }} />
+                                <GitHubIcon aria-label="GitHub" sx={{ color: darkMode ? "#f8fafc" : "#111827", fontSize: 25 }} />
                             </IconButton>
                         </Tooltip>
                     </Stack>
@@ -140,7 +144,9 @@ export default function Topbar() {
                         },
                     }}
                 >
-                    <img src={darkMode ? "assets/sun_icon.png" : "assets/moon_icon.png"} alt="toggleIcon" style={{ width: 22, height: 22 }} />
+                    {darkMode
+                        ? <LightModeOutlinedIcon aria-label="Switch to light mode" />
+                        : <DarkModeOutlinedIcon aria-label="Switch to dark mode" />}
                 </IconButton>
             </Box>
 
