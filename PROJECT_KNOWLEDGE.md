@@ -91,7 +91,10 @@ in the backend service or GitHub Actions environment where required.
   `signInWithRedirect` only for `auth/popup-blocked`. The SPA handler must use
   `Cross-Origin-Opener-Policy: unsafe-none` so Firebase can observe popup
   completion; retain the CSP, HSTS, and other security headers.
-- Anonymous clients use `POST /chat/public/stream`.
+- Website AI requests require a verified Firebase user and use the authenticated
+  `/chat/stream` path. The separate `/chat/public/stream` endpoint must be
+  disabled or protected in the site-knowledge-chat-api repository with
+  server-side reCAPTCHA, persistent quotas, and provider billing caps.
 - Google-signed-in clients use Firebase ID tokens on:
   - `GET /sessions`
   - `GET /sessions/{id}`

@@ -14,7 +14,6 @@ class IngestRequest(BaseModel):
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=1200)
-    user_id: str = Field(min_length=1, max_length=128)
     experiment_variant: str = "baseline"
     source_filters: list[str] = Field(default_factory=list, max_length=8)
     auto_route_sources: bool = True

@@ -205,6 +205,10 @@ export default function ChatAssistantPage() {
 
   async function sendMessageText(messageText) {
     if (!messageText.trim() || CHAT_API_FALLBACKS.length === 0) return;
+    if (!user) {
+      setError("Sign in with Google before sending an AI request.");
+      return;
+    }
     const now = Date.now();
     if (now - lastSendAtRef.current < 1200) {
       setNotice("Please wait a moment before sending another message.");
@@ -229,45 +233,16 @@ export default function ChatAssistantPage() {
     ]);
 
     try {
-      if (user) {
-        const token = await user.getIdToken();
-        const response = await streamWithApiFallback("/chat/stream", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ message: outgoing, session_id: activeSessionId || undefined }),
-        });
+      const token = await user.getIdToken();
+      const response = await streamWithApiFallback("/chat/stream", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ message: outgoing, session_id: activeSessionId || undefined }),
+      });
 
-        await consumeSSEStream(
-          response,
-          (delta) => {
-            setMessages((current) =>
-              current.map((message) =>
-                message.id === assistantId
-                  ? { ...message, content: message.content + delta }
-                  : message
-              )
-            );
-          },
-          (sessionId) => {
-            setActiveSessionId(sessionId);
-            setSessions((current) => {
-              const existing = current.find((item) => item.id === sessionId);
-              const nextItem = {
-                id: sessionId,
-                title: existing?.title || outgoing.slice(0, 60) || "New chat",
-                updated_at: new Date().toISOString(),
-              };
-              return [nextItem, ...current.filter((item) => item.id !== sessionId)];
-            });
-          },
-        );
-      } else {
-        const response = await streamWithApiFallback("/chat/public/stream", {
-          method: "POST",
-          body: JSON.stringify({ message: outgoing }),
-        });
-
-        await consumeSSEStream(response, (delta) => {
+      await consumeSSEStream(
+        response,
+        (delta) => {
           setMessages((current) =>
             current.map((message) =>
               message.id === assistantId
@@ -275,8 +250,20 @@ export default function ChatAssistantPage() {
                 : message
             )
           );
-        });
-      }
+        },
+        (sessionId) => {
+          setActiveSessionId(sessionId);
+          setSessions((current) => {
+            const existing = current.find((item) => item.id === sessionId);
+            const nextItem = {
+                id: sessionId,
+                title: existing?.title || outgoing.slice(0, 60) || "New chat",
+                updated_at: new Date().toISOString(),
+            };
+            return [nextItem, ...current.filter((item) => item.id !== sessionId)];
+          });
+        },
+      );
     } catch (err) {
       const message = err?.message || "Unknown error";
       setError(`Unable to send your message right now. ${message}`.trim());
@@ -324,10 +311,10 @@ export default function ChatAssistantPage() {
             ) : !user ? (
               <Stack spacing={2}>
                 <Typography variant="body2" color="text.secondary">
-                  You can chat right away without signing in.
+                  Sign in to access the protected AI assistant.
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Sign in with Google to save and revisit your chats.
+                  Chat history is saved to your verified Google account.
                 </Typography>
                 <Button
                   variant="contained"
@@ -394,7 +381,7 @@ export default function ChatAssistantPage() {
 
             {!user && (
               <Alert severity="info" sx={{ mb: 2 }}>
-                Guest mode — chats are not saved. Sign in to keep your history.
+                Sign in with Google to use the AI assistant. This protects model tokens and saves your chat history.
               </Alert>
             )}
             {CHAT_API_FALLBACKS.length === 0 && (
@@ -417,7 +404,7 @@ export default function ChatAssistantPage() {
                         variant="outlined"
                         size="small"
                         onClick={() => handleSuggestedPrompt(prompt)}
-                        disabled={CHAT_API_FALLBACKS.length === 0 || busy}
+                        disabled={!user || CHAT_API_FALLBACKS.length === 0 || busy}
                         sx={{ textTransform: "none", justifyContent: "flex-start" }}
                       >
                         {prompt}
@@ -461,16 +448,16 @@ export default function ChatAssistantPage() {
                 multiline
                 minRows={2}
                 maxRows={5}
-                placeholder={user ? "Ask about skills, projects, work experience, or live demos..." : "Ask a question now, or sign in to save your chats..."}
+                placeholder={user ? "Ask about skills, projects, work experience, or live demos..." : "Sign in to send a protected AI request..."}
                 value={draft}
                 inputProps={{ maxLength: 2000 }}
                 onChange={(event) => setDraft(event.target.value)}
-                disabled={CHAT_API_FALLBACKS.length === 0 || busy}
+                disabled={!user || CHAT_API_FALLBACKS.length === 0 || busy}
               />
               <Button
                 variant="contained"
                 onClick={handleSendMessage}
-                disabled={CHAT_API_FALLBACKS.length === 0 || !draft.trim() || busy}
+                disabled={!user || CHAT_API_FALLBACKS.length === 0 || !draft.trim() || busy}
                 sx={{ textTransform: "none", minWidth: { sm: 140 } }}
               >
                 {busy ? "Responding…" : "Send"}
