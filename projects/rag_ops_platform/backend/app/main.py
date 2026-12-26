@@ -2,7 +2,7 @@ import json
 import re
 import secrets
 
-from fastapi import Depends, FastAPI, Header, HTTPException, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from app.config import settings
@@ -19,7 +19,7 @@ from app.schemas import (
     JudgeEvalSummary,
 )
 from app.storage.vector_store import StoredDoc, store
-from app.telemetry import telemetry
+from app.telemetry import abuse_guard, telemetry
 
 
 app = FastAPI(title=settings.app_name)
@@ -66,7 +66,8 @@ def ingest(payload: IngestRequest, _admin: None = Depends(require_admin_api_key)
 
 
 @app.post("/ask", response_model=AskResponse)
-def ask(payload: AskRequest) -> AskResponse:
+def ask(payload: AskRequest, request: Request) -> AskResponse:
+    abuse_guard.check(request, token_estimate=len(payload.question) // 4 + 1200)
     started = telemetry.start_timer()
     result = answer_question(
         payload.question,
@@ -79,7 +80,8 @@ def ask(payload: AskRequest) -> AskResponse:
 
 
 @app.post("/ask/stream")
-def ask_stream(payload: AskRequest) -> StreamingResponse:
+def ask_stream(payload: AskRequest, request: Request) -> StreamingResponse:
+    abuse_guard.check(request, token_estimate=len(payload.question) // 4 + 1200)
     started = telemetry.start_timer()
     result = answer_question(
         payload.question,

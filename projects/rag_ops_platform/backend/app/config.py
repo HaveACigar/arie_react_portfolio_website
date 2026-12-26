@@ -10,6 +10,10 @@ class Settings(BaseSettings):
     max_context_chars: int = 5000
     blocked_terms: str = "ssn,credit card,password"
     monthly_token_budget: int = 2_000_000
+    request_rate_limit_per_minute: int = 10
+    request_burst_limit: int = 3
+    max_question_chars: int = 1200
+    max_request_token_estimate: int = 1800
     admin_api_key: str | None = None
     openai_api_key: str | None = None
     openai_embedding_model: str = "text-embedding-3-small"

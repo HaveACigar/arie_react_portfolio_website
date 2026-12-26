@@ -9,14 +9,14 @@ class DocumentIn(BaseModel):
 
 
 class IngestRequest(BaseModel):
-    documents: list[DocumentIn]
+    documents: list[DocumentIn] = Field(min_length=1, max_length=2000)
 
 
 class AskRequest(BaseModel):
-    question: str = Field(min_length=3)
-    user_id: str
+    question: str = Field(min_length=3, max_length=1200)
+    user_id: str = Field(min_length=1, max_length=128)
     experiment_variant: str = "baseline"
-    source_filters: list[str] = Field(default_factory=list)
+    source_filters: list[str] = Field(default_factory=list, max_length=8)
     auto_route_sources: bool = True
 
 
@@ -45,7 +45,7 @@ class EvalCase(BaseModel):
 
 
 class EvalRequest(BaseModel):
-    cases: list[EvalCase]
+    cases: list[EvalCase] = Field(min_length=1, max_length=50)
 
 
 class EvalSummary(BaseModel):
@@ -60,7 +60,7 @@ class JudgeEvalCase(BaseModel):
 
 
 class JudgeEvalRequest(BaseModel):
-    cases: list[JudgeEvalCase]
+    cases: list[JudgeEvalCase] = Field(min_length=1, max_length=20)
 
 
 class JudgeEvalCaseResult(BaseModel):

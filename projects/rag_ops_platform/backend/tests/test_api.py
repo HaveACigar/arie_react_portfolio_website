@@ -1,6 +1,8 @@
+import pytest
 from fastapi.testclient import TestClient
 from app.config import settings
 from app.main import app
+from app.telemetry import abuse_guard, telemetry
 from app.storage.vector_store import PgVectorStore
 
 
@@ -8,6 +10,12 @@ client = TestClient(app)
 ADMIN_KEY = "test-admin-key"
 ADMIN_HEADERS = {"X-RAG-Admin-Key": ADMIN_KEY}
 settings.admin_api_key = ADMIN_KEY
+
+
+@pytest.fixture(autouse=True)
+def reset_abuse_guard() -> None:
+    abuse_guard.attempts.clear()
+    abuse_guard.bursts.clear()
 
 
 def test_health() -> None:
@@ -199,3 +207,39 @@ def test_pgvector_normalizes_sqlalchemy_dsn(monkeypatch) -> None:
     )
     assert "pass%2Fwith%2Bsymbols" in encoded_store._dsn
     assert "@ /database" not in encoded_store._dsn
+
+
+def test_public_query_rate_limit(monkeypatch) -> None:
+    abuse_guard.attempts.clear()
+    abuse_guard.bursts.clear()
+    monkeypatch.setattr("app.telemetry.settings.request_rate_limit_per_minute", 1)
+
+    first = client.post(
+        "/ask",
+        json={"question": "What is retrieval augmented generation?", "user_id": "limit-test"},
+    )
+    second = client.post(
+        "/ask",
+        json={"question": "What is retrieval augmented generation?", "user_id": "limit-test"},
+    )
+
+    assert first.status_code == 200
+    assert second.status_code == 429
+    abuse_guard.attempts.clear()
+    abuse_guard.bursts.clear()
+
+
+def test_public_query_budget_limit(monkeypatch) -> None:
+    abuse_guard.attempts.clear()
+    abuse_guard.bursts.clear()
+    monkeypatch.setattr("app.telemetry.settings.monthly_token_budget", 1)
+    monkeypatch.setattr(telemetry, "counters", {"tokens.estimated_total": 1})
+
+    response = client.post(
+        "/ask",
+        json={"question": "What is retrieval augmented generation?", "user_id": "budget-test"},
+    )
+
+    assert response.status_code == 503
+    abuse_guard.attempts.clear()
+    abuse_guard.bursts.clear()

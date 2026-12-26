@@ -487,6 +487,7 @@ export default function RagOpsPlatformPage() {
                 minRows={4}
                 fullWidth
                 value={question}
+                inputProps={{ maxLength: 1200 }}
                 onChange={(event) => setQuestion(event.target.value)}
                 sx={{ mb: 2 }}
               />

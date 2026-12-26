@@ -61,11 +61,19 @@ async function streamWithApiFallback(path, options = {}) {
       });
       if (!response.ok) {
         const text = await response.text();
+        if (response.status === 429) {
+          const retryAfter = response.headers.get("Retry-After");
+          throw new Error(`The assistant is busy. Please try again${retryAfter ? ` in ${retryAfter} seconds` : " shortly"}.`);
+        }
         throw new Error(`Request failed with status ${response.status}: ${text}`);
       }
       return response;
     } catch (err) {
-      lastError = err;
+      if (err instanceof TypeError || err?.name === "TypeError") {
+        lastError = err;
+        continue;
+      }
+      throw err;
     }
   }
   throw lastError || new Error("NetworkError when attempting to fetch resource.");
@@ -144,6 +152,7 @@ export default function ChatAssistantPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const historyLoadVersionRef = useRef(0);
+  const lastSendAtRef = useRef(0);
 
   const suggestedPrompts = [
     "What projects best show Arie's data science background?",
@@ -196,6 +205,16 @@ export default function ChatAssistantPage() {
 
   async function sendMessageText(messageText) {
     if (!messageText.trim() || CHAT_API_FALLBACKS.length === 0) return;
+    const now = Date.now();
+    if (now - lastSendAtRef.current < 1200) {
+      setNotice("Please wait a moment before sending another message.");
+      return;
+    }
+    if (messageText.length > 2000) {
+      setError("Please shorten your message to 2,000 characters or fewer.");
+      return;
+    }
+    lastSendAtRef.current = now;
     const outgoing = messageText.trim();
     setDraft("");
     setBusy(true);
@@ -444,6 +463,7 @@ export default function ChatAssistantPage() {
                 maxRows={5}
                 placeholder={user ? "Ask about skills, projects, work experience, or live demos..." : "Ask a question now, or sign in to save your chats..."}
                 value={draft}
+                inputProps={{ maxLength: 2000 }}
                 onChange={(event) => setDraft(event.target.value)}
                 disabled={CHAT_API_FALLBACKS.length === 0 || busy}
               />

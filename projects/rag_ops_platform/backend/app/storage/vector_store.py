@@ -80,12 +80,12 @@ class InMemoryVectorStore:
 
 class PgVectorStore:
     def __init__(self, dsn: str, table_name: str) -> None:
-        self._dsn = self._normalize_dsn(dsn)
+        self._dsn = self.normalize_dsn(dsn)
         self._table_name = table_name
         self._ensure_schema()
 
     @staticmethod
-    def _normalize_dsn(dsn: str) -> str:
+    def normalize_dsn(dsn: str) -> str:
         supported_prefixes = ("postgresql+psycopg://", "postgresql://", "postgres://")
         prefix = next((item for item in supported_prefixes if dsn.startswith(item)), None)
         if prefix is None:
