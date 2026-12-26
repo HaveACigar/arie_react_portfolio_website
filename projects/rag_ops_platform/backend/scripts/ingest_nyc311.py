@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import ssl
 from collections import Counter, defaultdict
@@ -209,13 +210,21 @@ def write_documents(path: str, docs: list[dict[str, str]]) -> None:
     out_path.write_text(json.dumps(docs, indent=2), encoding="utf-8")
 
 
-def ingest_documents(api_base_url: str, docs: list[dict[str, str]]) -> dict[str, Any]:
+def ingest_documents(
+    api_base_url: str,
+    docs: list[dict[str, str]],
+    admin_key: str | None = None,
+) -> dict[str, Any]:
     ingest_url = f"{api_base_url.rstrip('/')}/ingest"
     body = json.dumps({"documents": docs}).encode("utf-8")
+    effective_admin_key = admin_key or os.environ.get("RAG_ADMIN_API_KEY")
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+    if effective_admin_key:
+        headers["X-RAG-Admin-Key"] = effective_admin_key
     req = Request(
         ingest_url,
         data=body,
-        headers={"Content-Type": "application/json", "Accept": "application/json"},
+        headers=headers,
         method="POST",
     )
     with urlopen(req, timeout=120) as response:

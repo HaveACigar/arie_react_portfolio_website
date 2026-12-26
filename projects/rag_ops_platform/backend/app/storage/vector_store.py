@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from typing import Protocol
+from urllib.parse import quote, unquote
 
 import psycopg
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -79,9 +80,29 @@ class InMemoryVectorStore:
 
 class PgVectorStore:
     def __init__(self, dsn: str, table_name: str) -> None:
-        self._dsn = dsn
+        self._dsn = self._normalize_dsn(dsn)
         self._table_name = table_name
         self._ensure_schema()
+
+    @staticmethod
+    def _normalize_dsn(dsn: str) -> str:
+        supported_prefixes = ("postgresql+psycopg://", "postgresql://", "postgres://")
+        prefix = next((item for item in supported_prefixes if dsn.startswith(item)), None)
+        if prefix is None:
+            return dsn
+
+        remainder = dsn[len(prefix):]
+        if "@" not in remainder:
+            return dsn.replace(prefix, "postgresql://", 1)
+
+        credentials, target = remainder.rsplit("@", 1)
+        if ":" not in credentials:
+            return f"postgresql://{target}"
+
+        username, password = credentials.split(":", 1)
+        encoded_username = quote(unquote(username), safe="")
+        encoded_password = quote(unquote(password), safe="")
+        return f"postgresql://{encoded_username}:{encoded_password}@{target}"
 
     def _ensure_schema(self) -> None:
         with psycopg.connect(self._dsn) as conn:

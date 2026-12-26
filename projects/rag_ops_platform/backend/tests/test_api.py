@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 from app.config import settings
 from app.main import app
+from app.storage.vector_store import PgVectorStore
 
 
 client = TestClient(app)
@@ -176,3 +177,25 @@ def test_admin_routes_fail_closed_when_key_is_unconfigured(monkeypatch) -> None:
     )
 
     assert response.status_code == 503
+
+
+def test_pgvector_normalizes_sqlalchemy_dsn(monkeypatch) -> None:
+    captured = {}
+
+    def fake_ensure_schema(self) -> None:
+        captured["dsn"] = self._dsn
+
+    monkeypatch.setattr(PgVectorStore, "_ensure_schema", fake_ensure_schema)
+    store = PgVectorStore(
+        "postgresql+psycopg://user:password@/database?host=/cloudsql/project:region:instance",
+        "documents",
+    )
+    assert store._dsn.startswith("postgresql://")
+    assert captured["dsn"] == store._dsn
+
+    encoded_store = PgVectorStore(
+        "postgresql+psycopg://user:pass/with+symbols@/database?host=/cloudsql/project:region:instance",
+        "documents",
+    )
+    assert "pass%2Fwith%2Bsymbols" in encoded_store._dsn
+    assert "@ /database" not in encoded_store._dsn
