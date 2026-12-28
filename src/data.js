@@ -30,7 +30,23 @@ export const skills = [
       "TypeScript",
       "Java",
       "Kotlin",
+      "C/C++",
       "SQL",
+      "Git",
+    ],
+  },
+  {
+    category: "Mobile & Connected Systems",
+    items: [
+      "Android",
+      "Android NDK",
+      "JNI",
+      "CarPlay",
+      "Android Auto",
+      "Bluetooth",
+      "Wi-Fi",
+      "Audio Focus",
+      "Automotive Infotainment",
     ],
   },
   {
@@ -78,6 +94,7 @@ export const skills = [
       "Kubernetes",
       "GitHub Actions",
       "CI/CD",
+      "Agile / XP",
       "Monitoring & Telemetry",
       "Jira",
       "Confluence",
@@ -324,6 +341,82 @@ export const angularPortfolio = [
 // These are independent, self-directed projects designed to showcase
 // specific Data Science skillsets beyond academic and professional work.
 export const personalProjects = [
+  {
+    id: "connected-infotainment-bridge",
+    title: "Connected Infotainment Bridge",
+    subtitle: "Android Projection & Audio Platform - Kotlin, JNI, C++17",
+    description:
+      "A protocol-neutral Android prototype for connected vehicle infotainment that separates Kotlin product orchestration from a native C++ session engine. It models Android Auto and CarPlay integration boundaries, USB/Bluetooth/Wi-Fi transport policy, audio-focus interruption and recovery, fault diagnostics, and an end-to-end JNI ownership lifecycle without relying on proprietary vehicle SDKs.",
+    tech: [
+      "Android", "Kotlin", "Java", "JNI", "C++17", "CMake",
+      "Android NDK", "CarPlay", "Android Auto", "Bluetooth", "Wi-Fi",
+      "State Machines", "Native Unit Testing",
+    ],
+    skillsShowcased: [
+      "Android Feature Development",
+      "JNI & Native Integration",
+      "Automotive Infotainment Architecture",
+      "Audio and Connectivity Debugging",
+      "End-to-End Prototyping",
+      "Test-Driven Engineering",
+    ],
+    recruiterSignals: [
+      "Owns the full feature seam from a customer-facing Kotlin control surface through JNI into a deterministic native C++ state machine.",
+      "Uses normalized CarPlay and Android Auto adapter contracts so the prototype can evolve toward certified production integrations without coupling the UI to one protocol.",
+      "Treats audio focus, transport compatibility, fault recovery, and diagnostics as first-class product states rather than incidental implementation details.",
+      "Provides a portable native test suite and explicit event log, supporting rapid code review and vehicle-bench debugging workflows.",
+    ],
+    status: "Complete",
+    category: "software-engineering",
+    github: "https://github.com/HaveACigar/arie_react_portfolio_website/tree/main/projects/connected_infotainment_bridge",
+    route: "/personal-projects/connected-infotainment-bridge",
+    architectureFlow: [
+      {
+        stage: "Experience",
+        layer: "Android Feature Surface",
+        detail: "Kotlin controls drive connection, interruption, recovery, and disconnect scenarios that represent a customer-visible feature lifecycle.",
+      },
+      {
+        stage: "Orchestration",
+        layer: "Projection Repository",
+        detail: "A protocol-neutral coordinator translates CarPlay and Android Auto choices into stable native session operations.",
+      },
+      {
+        stage: "Boundary",
+        layer: "JNI Bridge",
+        detail: "The Android wrapper owns native object lifetime and safely exchanges typed commands and diagnostic snapshots with C++.",
+      },
+      {
+        stage: "Native",
+        layer: "C++ Session Engine",
+        detail: "A tested state machine enforces transport compatibility, audio focus, fault handling, and deterministic trace events.",
+      },
+    ],
+    outcomeCards: [
+      {
+        title: "Feature Coverage",
+        value: "Connect → Recover → Disconnect",
+        detail: "The prototype implements the complete session lifecycle, including navigation interruptions and media restoration.",
+      },
+      {
+        title: "Connectivity Matrix",
+        value: "USB + Bluetooth + Wi-Fi",
+        detail: "Transport policy is modeled behind projection adapters rather than scattered across the UI.",
+      },
+      {
+        title: "Verification",
+        value: "Portable Native Tests",
+        detail: "The C++ core can be built and exercised outside Android, shortening the feedback loop before device or vehicle testing.",
+      },
+    ],
+    highlights: [
+      "Kotlin UI and repository layers cover an end-to-end customer feature flow while the C++ engine remains deterministic and independently testable.",
+      "JNI object ownership, session commands, and diagnostic snapshots demonstrate a safe native boundary suitable for performance-sensitive mobile integrations.",
+      "The audio-focus state machine handles interruption and restoration explicitly, reducing the risk of silent playback or ambiguous ownership after navigation prompts.",
+      "Protocol-neutral adapters for CarPlay and Android Auto keep transport policy testable while leaving room for certified SDK integrations in production.",
+      "Native event traces and fault states make connectivity and lifecycle defects easier to isolate during desktop, device, and vehicle-level testing.",
+    ],
+  },
   {
     id: "react-portfolio-website",
     title: "React Portfolio Website",

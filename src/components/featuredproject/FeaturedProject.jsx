@@ -12,7 +12,7 @@ export default function FeaturedProject() {
   const theme = useContext(ThemeContext);
   const darkMode = theme.state.darkMode;
 
-  const project = personalProjects.find((item) => item.id === "snowflake-finance-ai-command-center");
+  const project = personalProjects.find((item) => item.id === "connected-infotainment-bridge");
 
   if (!project) {
     return null;
@@ -72,7 +72,7 @@ export default function FeaturedProject() {
                 letterSpacing: 1.4,
               }}
             >
-              Featured AI & Finance Build
+              Featured Connected Systems Build
             </Typography>
           </Box>
 
@@ -158,7 +158,7 @@ export default function FeaturedProject() {
                 startIcon={<PlayCircleOutlineIcon />}
                 sx={{ textTransform: "none", fontWeight: 700, px: 2.25 }}
               >
-                Open Live Finance Demo
+                Open Live Demo
               </Button>
             )}
             <Button
@@ -174,7 +174,7 @@ export default function FeaturedProject() {
           </Box>
           <Chip
             icon={<RocketLaunchIcon />}
-            label="Start here for analytics engineering + applied AI proof"
+            label="Start here for Android, native integration, connectivity, and product debugging"
             sx={{ mt: 2.5, fontWeight: 700 }}
           />
         </Box>

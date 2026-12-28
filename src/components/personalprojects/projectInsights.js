@@ -1,5 +1,11 @@
 const DECISION_PROFILES = [
   {
+    match: ["infotainment", "android auto", "carplay", "jni"],
+    type: "Connected Mobile Systems",
+    audience: "Mobile, embedded, and automotive platform teams",
+    decision: "Can the connected feature remain reliable across projection, transport, and audio-focus transitions?",
+  },
+  {
     match: ["rag", "arieai", "assistant", "agentic", "copilot"],
     type: "AI & RAG",
     audience: "AI product leaders and operations teams",

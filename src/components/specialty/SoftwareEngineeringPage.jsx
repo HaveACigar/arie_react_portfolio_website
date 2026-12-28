@@ -9,6 +9,7 @@ import "./specialtyPage.scss";
 
 const SWE_SKILL_CATEGORIES = [
   "Programming",
+  "Mobile & Connected Systems",
   "MLOps & Cloud",
   "Databases",
 ];
@@ -22,7 +23,7 @@ export default function SoftwareEngineeringPage() {
     (p) => p.category === "software-engineering" || p.category === "both"
   );
   const featuredEngineeringProjects = personalProjects.filter(
-    (p) => ["arieai-assistant", "react-portfolio-website", "fitness-log-app", "rag-ops-platform"].includes(p.id)
+    (p) => ["connected-infotainment-bridge", "arieai-assistant", "react-portfolio-website", "fitness-log-app", "rag-ops-platform"].includes(p.id)
   );
 
   const sweProjects = [
@@ -67,7 +68,7 @@ export default function SoftwareEngineeringPage() {
               mb: 1,
             }}
           >
-            Backend Software Engineering
+            Software Engineering
           </Typography>
           <Typography
             variant="body1"
@@ -78,11 +79,11 @@ export default function SoftwareEngineeringPage() {
               lineHeight: 1.7,
             }}
           >
-            Over 4 years as a Software Engineer at Ford Motor Company, I built
-            and scaled high-availability backend services powering the FordPass
-            and LincolnWay mobile applications. My work spanned RESTful API
-            engineering, real-time streaming with Kafka, CI/CD pipelines, and
-            Site Reliability Engineering practices.
+            I combine over 4 years of Ford software engineering experience with
+            current full-stack and Android-native work. My projects span
+            customer-facing mobile flows, JNI and C++ integration, high-availability
+            APIs, real-time streaming with Kafka, CI/CD pipelines, and Site
+            Reliability Engineering practices.
           </Typography>
         </Box>
 
