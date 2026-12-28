@@ -368,7 +368,7 @@ export const personalProjects = [
     ],
     status: "Complete",
     category: "software-engineering",
-    github: "https://github.com/HaveACigar/arie_react_portfolio_website/tree/main/projects/connected_infotainment_bridge",
+    github: "https://github.com/HaveACigar/connected-infotainment-bridge",
     route: "/personal-projects/connected-infotainment-bridge",
     architectureFlow: [
       {
