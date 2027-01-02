@@ -175,6 +175,78 @@ export default function DataSciencePage() {
           <Experience filter="data-science" />
         </Box>
 
+        <Typography
+          variant="h5"
+          sx={{
+            fontWeight: 700,
+            color: darkMode ? "#90caf9" : "#1976d2",
+            mb: 3,
+            textAlign: "center",
+          }}
+        >
+          Key Highlights
+        </Typography>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            gap: { xs: 1.5, md: 2 },
+            flexWrap: "wrap",
+            mb: 6,
+          }}
+        >
+          {[
+            {
+              label: "4+ Power BI Dashboards",
+              desc: "Translating data from several million users",
+            },
+            {
+              label: "GCP Infrastructure",
+              desc: "Helped build scalable project infrastructure",
+            },
+            {
+              label: "Terraform",
+              desc: "Assisted with infrastructure-as-code delivery",
+            },
+            {
+              label: "Data & ML Delivery",
+              desc: "End-to-end analytics and model workflows",
+            },
+          ].map((item) => (
+            <Box
+              key={item.label}
+              sx={{
+                textAlign: "center",
+                p: 2,
+                borderRadius: 2,
+                background: darkMode ? "#2a2a2a" : "#f5f7fa",
+                border: darkMode ? "1px solid #444" : "1px solid #e3f0ff",
+                minWidth: 150,
+                maxWidth: 220,
+                flex: "1 1 180px",
+              }}
+            >
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 700,
+                  color: darkMode ? "#90caf9" : "#1976d2",
+                  fontSize: "1.1rem",
+                  mb: 0.5,
+                }}
+              >
+                {item.label}
+              </Typography>
+              <Typography
+                variant="caption"
+                sx={{ color: darkMode ? "#cbd5e1" : "#64748b", lineHeight: 1.5 }}
+              >
+                {item.desc}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
+
         {/* Education */}
         <Typography
           id="education"

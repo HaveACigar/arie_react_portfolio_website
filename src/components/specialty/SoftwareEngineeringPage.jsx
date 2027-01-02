@@ -176,6 +176,61 @@ export default function SoftwareEngineeringPage() {
           <Experience filter="software-engineering" />
         </Box>
 
+        {/* Key Highlights */}
+        <Typography
+          variant="h5"
+          sx={{
+            fontWeight: 700,
+            color: darkMode ? "#81c784" : "#2e7d32",
+            mb: 3,
+            textAlign: "center",
+          }}
+        >
+          Key Highlights
+        </Typography>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            gap: { xs: 1.5, md: 3 },
+            flexWrap: "wrap",
+            mb: 6,
+          }}
+        >
+          {[
+            { label: "20M+ Requests/mo", desc: "API throughput" },
+            { label: "99.999% Uptime", desc: "Production reliability" },
+            { label: "4+ Years", desc: "Backend engineering" },
+            { label: "Agile / XP", desc: "Development methodology" },
+          ].map((m) => (
+            <Box
+              key={m.label}
+              sx={{
+                textAlign: "center",
+                p: 2,
+                borderRadius: 2,
+                background: darkMode ? "#2a2a2a" : "#f5f7fa",
+                border: darkMode ? "1px solid #444" : "1px solid #e3f0ff",
+                minWidth: 130,
+              }}
+            >
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 700,
+                  color: darkMode ? "#81c784" : "#2e7d32",
+                  fontSize: "1.1rem",
+                }}
+              >
+                {m.label}
+              </Typography>
+              <Typography variant="caption" sx={{ color: darkMode ? "#999" : "#888" }}>
+                {m.desc}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
+
         {/* Education */}
         <Typography
           id="education"
@@ -282,59 +337,6 @@ export default function SoftwareEngineeringPage() {
           </>
         )}
 
-        {/* Key Highlights */}
-        <Typography
-          variant="h5"
-          sx={{
-            fontWeight: 700,
-            color: darkMode ? "#81c784" : "#2e7d32",
-            mb: 3,
-            textAlign: "center",
-          }}
-        >
-          Key Highlights
-        </Typography>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "center",
-            gap: { xs: 1.5, md: 3 },
-            flexWrap: "wrap",
-          }}
-        >
-          {[
-            { label: "20M+ Requests/mo", desc: "API throughput" },
-            { label: "99.999% Uptime", desc: "Production reliability" },
-            { label: "4+ Years", desc: "Backend engineering" },
-            { label: "Agile / XP", desc: "Development methodology" },
-          ].map((m) => (
-            <Box
-              key={m.label}
-              sx={{
-                textAlign: "center",
-                p: 2,
-                borderRadius: 2,
-                background: darkMode ? "#2a2a2a" : "#f5f7fa",
-                border: darkMode ? "1px solid #444" : "1px solid #e3f0ff",
-                minWidth: 130,
-              }}
-            >
-              <Typography
-                variant="h6"
-                sx={{
-                  fontWeight: 700,
-                  color: darkMode ? "#81c784" : "#2e7d32",
-                  fontSize: "1.1rem",
-                }}
-              >
-                {m.label}
-              </Typography>
-              <Typography variant="caption" sx={{ color: darkMode ? "#999" : "#888" }}>
-                {m.desc}
-              </Typography>
-            </Box>
-          ))}
-        </Box>
       </Box>
     </Box>
   );
