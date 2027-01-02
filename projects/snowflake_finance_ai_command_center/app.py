@@ -40,6 +40,71 @@ def _delta_color(metric_name: str) -> str:
     return "inverse" if metric_name == "ar" else "normal"
 
 
+def _style_chart(fig: go.Figure, height: int = 470) -> go.Figure:
+    fig.update_layout(
+        height=height,
+        margin={"l": 24, "r": 24, "t": 78, "b": 145},
+        paper_bgcolor="#07111F",
+        plot_bgcolor="#07111F",
+        font={"color": "#F8FAFC", "family": "Inter, Arial, sans-serif", "size": 14},
+        title={
+            "font": {"color": "#F8FAFC", "size": 18},
+            "x": 0.02,
+            "xanchor": "left",
+        },
+        legend={
+            "font": {"color": "#E2E8F0", "size": 12},
+            "orientation": "h",
+            "yanchor": "top",
+            "y": -0.24,
+            "xanchor": "left",
+            "x": 0,
+        },
+        hoverlabel={"bgcolor": "#111827", "font_color": "#F8FAFC"},
+    )
+    fig.update_xaxes(
+        title_font={"color": "#CBD5E1", "size": 14},
+        tickfont={"color": "#E2E8F0", "size": 12},
+        automargin=True,
+        tickangle=0,
+        showgrid=False,
+    )
+    fig.update_yaxes(
+        title_font={"color": "#CBD5E1", "size": 14},
+        tickfont={"color": "#E2E8F0", "size": 12},
+        automargin=True,
+        gridcolor="rgba(148, 163, 184, 0.18)",
+        zerolinecolor="rgba(148, 163, 184, 0.32)",
+    )
+    return fig
+
+
+st.markdown(
+    """
+    <style>
+      .stApp, .stApp p, .stApp span, .stApp label, .stApp li,
+      [data-testid="stMarkdownContainer"], [data-testid="stMetricLabel"],
+      [data-testid="stMetricValue"], [data-testid="stCaptionContainer"] {
+        color: #f8fafc !important;
+      }
+      h1, h2, h3, h4, h5, h6 { color: #f8fafc !important; }
+      [data-testid="stDataFrame"] { border-radius: 12px; }
+      [data-testid="stVerticalBlockBorderWrapper"] {
+        background: #0f172a;
+        border-color: #334155;
+      }
+      div[data-testid="stMarkdownContainer"] code {
+        color: #dbeafe !important;
+        background: #1e293b !important;
+      }
+      .stTabs [data-baseweb="tab"] { color: #cbd5e1; }
+      .stTabs [aria-selected="true"] { color: #ffffff; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
 frames = load_frames()
 kpis = frames["mart_finance_kpis"].copy()
 risks = frames["mart_account_risk"].copy()
@@ -130,17 +195,44 @@ with tabs[0]:
         collection_rate_adjustment_pct=collection_adjustment,
         churn_adjustment_pct=churn_adjustment,
     )
-    scenario_chart = px.bar(
-        scenarios,
-        x="scenario",
-        y=["arr_delta", "cash_delta"],
-        barmode="group",
-        title="Estimated upside/downside impact vs latest month",
-        template="plotly_dark",
+    scenario_left, scenario_right = st.columns(2, gap="large")
+    with scenario_left:
+        arr_scenario_chart = px.bar(
+            scenarios,
+            x="scenario",
+            y="arr_delta",
+            color="scenario",
+            title="Revenue impact vs latest month",
+            template="plotly_dark",
+            text_auto="$.3s",
+        )
+        arr_scenario_chart.update_layout(showlegend=False)
+        st.plotly_chart(_style_chart(arr_scenario_chart), width="stretch")
+    with scenario_right:
+        collection_scenario_chart = px.bar(
+            scenarios,
+            x="scenario",
+            y="cash_delta",
+            color="scenario",
+            title="Collection impact vs latest month",
+            template="plotly_dark",
+            text_auto="$.3s",
+        )
+        collection_scenario_chart.update_layout(showlegend=False)
+        st.plotly_chart(_style_chart(collection_scenario_chart), width="stretch")
+    st.caption(
+        "The collection control changes the implied collection rate from the latest "
+        "month and updates projected cash and open A/R below."
     )
-    st.plotly_chart(scenario_chart, width="stretch")
     st.dataframe(
-        scenarios[["scenario", "projected_arr", "projected_cash", "projected_open_ar", "projected_nrr_pct"]],
+        scenarios[[
+            "scenario",
+            "collection_rate_pct",
+            "projected_arr",
+            "projected_cash",
+            "projected_open_ar",
+            "projected_nrr_pct",
+        ]],
         width="stretch",
         hide_index=True,
     )
@@ -163,14 +255,14 @@ with tabs[0]:
         title="Months requiring manual review (Robust multivariate KPI score)",
         template="plotly_dark",
     )
-    st.plotly_chart(anomaly_chart, width="stretch")
+    st.plotly_chart(_style_chart(anomaly_chart), width="stretch")
     st.caption(
         "Anomaly flags prioritize review; they do not replace finance judgment. "
         "The score uses median absolute deviation across monthly KPI dimensions to identify unusual combinations."
     )
 
 with tabs[1]:
-    left, right = st.columns(2)
+    left, right = st.columns(2, gap="large")
     with left:
         trend = px.line(
             kpis,
@@ -178,9 +270,9 @@ with tabs[1]:
             y=["arr", "collected_cash", "open_ar"],
             markers=True,
             template="plotly_dark",
-            title="Monthly ARR, Cash Collection, and Open A/R",
+            title="Revenue, Cash & Open A/R",
         )
-        st.plotly_chart(trend, width="stretch")
+        st.plotly_chart(_style_chart(trend), width="stretch")
     with right:
         rates = px.bar(
             kpis,
@@ -188,9 +280,9 @@ with tabs[1]:
             y=["nrr_pct", "gross_revenue_retention_pct", "logo_churn_pct"],
             barmode="group",
             template="plotly_dark",
-            title="Retention and Churn Trends",
+            title="Retention & Churn",
         )
-        st.plotly_chart(rates, width="stretch")
+        st.plotly_chart(_style_chart(rates), width="stretch")
 
     # Revenue Waterfall - showing expansion/contraction/churn drivers
     waterfall_data = kpis.tail(12).copy()
@@ -264,12 +356,12 @@ with tabs[1]:
             template="plotly_dark",
             height=500,
         )
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(_style_chart(fig, height=500), width="stretch")
 
     st.dataframe(kpis.tail(6), width="stretch", hide_index=True)
 
 with tabs[2]:
-    left, right = st.columns(2)
+    left, right = st.columns(2, gap="large")
     with left:
         variance_plot = px.bar(
             variance,
@@ -277,9 +369,9 @@ with tabs[2]:
             y=["arr_variance", "cash_variance", "ar_variance"],
             barmode="group",
             template="plotly_dark",
-            title="Forecast vs Actual Variance Bridge",
+            title="Forecast vs Actual",
         )
-        st.plotly_chart(variance_plot, width="stretch")
+        st.plotly_chart(_style_chart(variance_plot), width="stretch")
 
     with right:
         nrr_plot = px.line(
@@ -288,9 +380,9 @@ with tabs[2]:
             y=["nrr_pct", "forecast_nrr_pct"],
             markers=True,
             template="plotly_dark",
-            title="NRR Actual vs Forecast",
+            title="NRR: Actual vs Forecast",
         )
-        st.plotly_chart(nrr_plot, width="stretch")
+        st.plotly_chart(_style_chart(nrr_plot), width="stretch")
 
     st.dataframe(variance.tail(8), width="stretch", hide_index=True)
 
@@ -308,7 +400,7 @@ with tabs[3]:
         template="plotly_dark",
         title="Risk Prioritization: Low Adoption + Open A/R + Near-Term Renewal",
     )
-    st.plotly_chart(risk_plot, width="stretch")
+    st.plotly_chart(_style_chart(risk_plot, height=520), width="stretch")
 
 with tabs[4]:
     st.markdown("### Segment and Region Performance Drilldown")
@@ -351,7 +443,7 @@ with tabs[4]:
         title=f"Latest Month {selected_metric} by {agg_dim.title()}",
         text_auto=True,
     )
-    st.plotly_chart(chart, width="stretch")
+    st.plotly_chart(_style_chart(chart, height=500), width="stretch")
 
     cross = (
         latest_events.groupby(["segment", "region"], as_index=False)

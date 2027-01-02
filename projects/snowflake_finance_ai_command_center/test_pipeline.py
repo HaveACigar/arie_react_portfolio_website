@@ -38,6 +38,23 @@ def test_scenario_plan_contains_custom_case() -> None:
     assert scenarios.loc[scenarios["scenario"] == "Base", "arr_delta"].iloc[0] == 0
 
 
+def test_collection_adjustment_changes_cash_and_open_ar() -> None:
+    kpis, _, _ = _sample_frames()
+    downside = build_scenario_plan(
+        kpis,
+        collection_rate_adjustment_pct=-3,
+    ).set_index("scenario")
+    upside = build_scenario_plan(
+        kpis,
+        collection_rate_adjustment_pct=3,
+    ).set_index("scenario")
+
+    assert downside.loc["Custom", "projected_cash"] < upside.loc["Custom", "projected_cash"]
+    assert downside.loc["Custom", "projected_open_ar"] > upside.loc["Custom", "projected_open_ar"]
+    assert downside.loc["Custom", "cash_delta"] < upside.loc["Custom", "cash_delta"]
+    assert downside.loc["Custom", "collection_rate_pct"] < upside.loc["Custom", "collection_rate_pct"]
+
+
 def test_anomaly_flags_handle_short_series() -> None:
     kpis, _, _ = _sample_frames()
     anomalies = flag_kpi_anomalies(kpis)

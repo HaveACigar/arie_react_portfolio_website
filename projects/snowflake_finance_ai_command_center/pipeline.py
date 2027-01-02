@@ -424,9 +424,15 @@ def build_scenario_plan(
     rows = []
     for name, growth_rate, collection_rate, churn_rate in scenarios:
         projected_arr = max(0.0, base_arr * (1.0 + growth_rate - churn_rate))
-        recovered_ar = max(0.0, base_open_ar * max(0.0, collection_rate))
-        projected_cash = max(0.0, base_cash + recovered_ar)
-        projected_open_ar = max(0.0, base_open_ar - recovered_ar)
+        monthly_billed = base_cash + base_open_ar
+        base_collection_rate = (
+            base_cash / monthly_billed if monthly_billed > 0 else 1.0
+        )
+        projected_collection_rate = float(
+            np.clip(base_collection_rate + collection_rate, 0.0, 1.0)
+        )
+        projected_cash = monthly_billed * projected_collection_rate
+        projected_open_ar = max(0.0, monthly_billed - projected_cash)
         rows.append(
             {
                 "scenario": name,
@@ -440,6 +446,7 @@ def build_scenario_plan(
                 "arr_delta": projected_arr - base_arr,
                 "cash_delta": projected_cash - base_cash,
                 "ar_delta": projected_open_ar - base_open_ar,
+                "collection_rate_pct": projected_collection_rate * 100.0,
             }
         )
 
