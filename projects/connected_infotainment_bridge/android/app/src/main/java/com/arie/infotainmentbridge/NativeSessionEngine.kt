@@ -26,13 +26,17 @@ class NativeSessionEngine : AutoCloseable {
     }
 
     private fun parseSnapshot(value: String): SessionSnapshot {
-        val parts = value.split("|", limit = 5)
+        val parts = value.split("|", limit = 9)
         return SessionSnapshot(
             state = parts.getOrElse(0) { "Unknown" },
             projection = parts.getOrElse(1) { "Unknown" },
             transport = parts.getOrElse(2) { "Unknown" },
             audio = parts.getOrElse(3) { "unknown" },
             diagnostic = parts.getOrElse(4) { "No diagnostic supplied" },
+            latencyMs = parts.getOrElse(5) { "0" }.toIntOrNull() ?: 0,
+            signalPercent = parts.getOrElse(6) { "0" }.toIntOrNull() ?: 0,
+            sessionCount = parts.getOrElse(7) { "0" }.toIntOrNull() ?: 0,
+            faultCount = parts.getOrElse(8) { "0" }.toIntOrNull() ?: 0,
         )
     }
 
@@ -69,7 +73,12 @@ data class SessionSnapshot(
     val transport: String,
     val audio: String,
     val diagnostic: String,
+    val latencyMs: Int,
+    val signalPercent: Int,
+    val sessionCount: Int,
+    val faultCount: Int,
 ) {
     fun display(): String =
-        "$state\n$projection · $transport · $audio\n$diagnostic"
+        "$state\n$projection · $transport · $audio\n$diagnostic\n" +
+            "Latency ${latencyMs}ms · Signal ${signalPercent}% · Sessions $sessionCount · Faults $faultCount"
 }

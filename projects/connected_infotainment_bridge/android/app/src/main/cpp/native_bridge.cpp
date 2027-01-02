@@ -21,7 +21,11 @@ jstring summarize(JNIEnv* env, const infotainment::SessionSnapshot& snapshot) {
       infotainment::toString(snapshot.projection) + "|" +
       infotainment::toString(snapshot.transport) + "|" +
       (snapshot.audioFocused ? "audio-focused" : "audio-idle") + "|" +
-      snapshot.diagnostic;
+      snapshot.diagnostic + "|" +
+      std::to_string(snapshot.latencyMs) + "|" +
+      std::to_string(snapshot.signalPercent) + "|" +
+      std::to_string(snapshot.sessionCount) + "|" +
+      std::to_string(snapshot.faultCount);
   return env->NewStringUTF(value.c_str());
 }
 
@@ -62,7 +66,7 @@ Java_com_arie_infotainmentbridge_NativeSessionEngine_nativeConnect(
     jint transportOrdinal) {
   auto* engine = engineFromHandle(handle);
   if (engine == nullptr) {
-    return env->NewStringUTF("Faulted|||audio-idle|Native engine is unavailable");
+    return env->NewStringUTF("Faulted|||audio-idle|Native engine is unavailable|999|0|0|1");
   }
 
   return summarize(
@@ -77,7 +81,7 @@ Java_com_arie_infotainmentbridge_NativeSessionEngine_nativeAction(
     JNIEnv* env, jobject, jlong handle, jint actionOrdinal) {
   auto* engine = engineFromHandle(handle);
   if (engine == nullptr) {
-    return env->NewStringUTF("Faulted|||audio-idle|Native engine is unavailable");
+    return env->NewStringUTF("Faulted|||audio-idle|Native engine is unavailable|999|0|0|1");
   }
 
   switch (actionOrdinal) {

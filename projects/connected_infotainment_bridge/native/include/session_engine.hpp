@@ -29,6 +29,10 @@ struct SessionSnapshot {
   Transport transport;
   bool audioFocused;
   std::string diagnostic;
+  int latencyMs;
+  int signalPercent;
+  int sessionCount;
+  int faultCount;
 };
 
 class SessionEngine {
@@ -48,6 +52,10 @@ class SessionEngine {
       Transport::Usb,
       false,
       "No active projection session",
+      0,
+      0,
+      0,
+      0,
   };
   std::vector<std::string> event_log_ = {"engine initialized"};
 

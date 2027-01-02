@@ -174,7 +174,7 @@ The GitHub Actions secrets required by the workflow are:
 - Android project: `projects/connected_infotainment_bridge/android/`.
 - Build with `cd projects/connected_infotainment_bridge/android && ./gradlew assembleDebug`.
 - The verified evaluation APK is copied to
-  `public/downloads/Connected-Infotainment-Bridge-v1.0.apk` and exposed from
+  `public/downloads/Connected-Infotainment-Bridge-v1.1.apk` and exposed from
   the project detail page.
 - `app.yaml` has an exact APK handler to preserve the Android package MIME type
   and force a safe attachment download.

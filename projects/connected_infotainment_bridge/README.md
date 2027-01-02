@@ -82,12 +82,24 @@ The app targets Android 35 and builds the JNI bridge with the Android NDK.
    Bluetooth.
 2. Interrupt the active session to model a navigation prompt taking media focus.
 3. Restore projection media and confirm the session returns to `Projecting`.
-4. Simulate a protocol acknowledgement timeout and inspect the red fault state.
-5. Disconnect safely and review the on-device session trace.
+4. Start, pause, and route-switch the mock infotainment experience.
+5. Accept an incoming-call simulation and verify safe audio-focus handoff.
+6. Simulate a protocol acknowledgement timeout and inspect the red fault state,
+   latency, signal, session, and fault counters.
+7. Disconnect safely and review the on-device session trace.
 
 The downloadable debug APK is intended for portfolio evaluation. Install it on
 Android 8.0 or newer after allowing apps from the browser or file manager used
 for the download.
+
+## CarPlay boundary
+
+The app contains an Apple-style CarPlay presentation and workflow mock over USB
+and wireless transport. It does not claim a real CarPlay session. Production
+CarPlay integration requires Apple MFi/OEM entitlement, certified vehicle
+hardware, Apple-provided interfaces, and conformance testing. The mock is useful
+for demonstrating UX, state orchestration, audio focus, diagnostics, and the
+adapter boundary without implying access to proprietary protocols.
 
 ## Engineering notes
 

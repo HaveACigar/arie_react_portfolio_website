@@ -234,7 +234,10 @@ export default function Topbar() {
                     }}
                 >
                     {darkMode
-                        ? <LightModeOutlinedIcon aria-label="Switch to light mode" />
+                        ? <LightModeOutlinedIcon
+                            aria-label="Switch to light mode"
+                            sx={{ color: "#fffaf0" }}
+                        />
                         : <DarkModeOutlinedIcon aria-label="Switch to dark mode" />}
                 </IconButton>
             </Box>

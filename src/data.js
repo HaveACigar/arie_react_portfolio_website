@@ -346,7 +346,7 @@ export const personalProjects = [
     title: "Connected Infotainment Bridge",
     subtitle: "Android Projection & Audio Platform - Kotlin, JNI, C++17",
     description:
-      "A protocol-neutral Android prototype for connected vehicle infotainment that separates Kotlin product orchestration from a native C++ session engine. It models Android Auto and CarPlay integration boundaries, USB/Bluetooth/Wi-Fi transport policy, audio-focus interruption and recovery, fault diagnostics, and an end-to-end JNI ownership lifecycle without relying on proprietary vehicle SDKs.",
+      "A recruiter-testable Android infotainment prototype with a polished driver-facing head unit, Android Auto flows, an interactive Apple-style CarPlay mock, USB/Bluetooth/Wi-Fi transport policy, media and call focus, route controls, and native latency/signal telemetry through JNI and a C++17 session engine. Production CarPlay is clearly separated from the simulator because certified integration requires Apple MFi/OEM entitlement.",
     tech: [
       "Android", "Kotlin", "Java", "JNI", "C++17", "CMake",
       "Android NDK", "CarPlay", "Android Auto", "Bluetooth", "Wi-Fi",
@@ -369,14 +369,14 @@ export const personalProjects = [
     status: "In Progress",
     category: "software-engineering",
     github: "https://github.com/HaveACigar/connected-infotainment-bridge",
-    downloadUrl: "/downloads/Connected-Infotainment-Bridge-v1.0.apk",
+    downloadUrl: "/downloads/Connected-Infotainment-Bridge-v1.1.apk",
     liveDemoLabel: "Install Android Demo",
     route: "/personal-projects/connected-infotainment-bridge",
     architectureFlow: [
       {
         stage: "Experience",
         layer: "Android Feature Surface",
-        detail: "Kotlin controls drive connection, interruption, recovery, and disconnect scenarios that represent a customer-visible feature lifecycle.",
+        detail: "A driver-safe Kotlin UI supports media, route changes, incoming calls, Android Auto, and Apple-style CarPlay mock scenarios.",
       },
       {
         stage: "Orchestration",
@@ -391,14 +391,14 @@ export const personalProjects = [
       {
         stage: "Native",
         layer: "C++ Session Engine",
-        detail: "A tested state machine enforces transport compatibility, audio focus, fault handling, and deterministic trace events.",
+        detail: "A tested state machine enforces transport compatibility, audio focus, fault handling, latency, signal quality, and deterministic trace events.",
       },
     ],
     outcomeCards: [
       {
         title: "Feature Coverage",
-        value: "Connect → Recover → Disconnect",
-        detail: "The prototype implements the complete session lifecycle, including navigation interruptions and media restoration.",
+        value: "Phone → Head Unit → Recovery",
+        detail: "The demo implements projection, media, navigation, call focus, fault recovery, and safe disconnect from a usable driver interface.",
       },
       {
         title: "Connectivity Matrix",
@@ -416,8 +416,8 @@ export const personalProjects = [
       "JNI object ownership, session commands, and diagnostic snapshots demonstrate a safe native boundary suitable for performance-sensitive mobile integrations.",
       "The audio-focus state machine handles interruption and restoration explicitly, reducing the risk of silent playback or ambiguous ownership after navigation prompts.",
       "Protocol-neutral adapters for CarPlay and Android Auto keep transport policy testable while leaving room for certified SDK integrations in production.",
-      "Native event traces and fault states make connectivity and lifecycle defects easier to isolate during desktop, device, and vehicle-level testing.",
-      "The downloadable Android demo lets reviewers test Android Auto, CarPlay, USB, Bluetooth, Wi-Fi, interruption, recovery, and fault handling directly.",
+      "Native event traces, latency, signal-quality metrics, and fault states turn raw session events into actionable backend diagnostics.",
+      "The downloadable Android demo and website simulator let reviewers test Android Auto, a wireless/USB CarPlay mock, media, navigation, call focus, interruption, recovery, and fault handling directly.",
     ],
   },
   {
