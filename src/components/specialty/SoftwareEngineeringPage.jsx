@@ -1,10 +1,12 @@
-import { useContext } from "react";
-import { Box, Typography, Button, Chip, Paper } from "@mui/material";
+import { useContext, useEffect } from "react";
+import { Avatar, Box, Typography, Button, Chip, Paper } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import CodeIcon from "@mui/icons-material/Code";
 import { ThemeContext } from "../../context";
 import { projects, skills, education, personalProjects } from "../../data";
 import Experience from "../experience/Experience";
+import FeaturedProject from "../featuredproject/FeaturedProject";
+import { isProjectInFocus, setStoredPortfolioFocus } from "../../portfolioFocus";
 import "./specialtyPage.scss";
 
 const SWE_SKILL_CATEGORIES = [
@@ -18,12 +20,16 @@ export default function SoftwareEngineeringPage() {
   const theme = useContext(ThemeContext);
   const darkMode = theme.state.darkMode;
 
+  useEffect(() => {
+    setStoredPortfolioFocus("software");
+  }, []);
+
   const sweSkills = skills.filter((s) => SWE_SKILL_CATEGORIES.includes(s.category));
   const schoolSoftwareProjects = projects.filter(
     (p) => p.category === "software-engineering" || p.category === "both"
   );
   const featuredEngineeringProjects = personalProjects.filter(
-    (p) => ["connected-infotainment-bridge", "arieai-assistant", "react-portfolio-website", "fitness-log-app", "rag-ops-platform"].includes(p.id)
+    (project) => isProjectInFocus(project, "software")
   );
 
   const sweProjects = [
@@ -45,14 +51,29 @@ export default function SoftwareEngineeringPage() {
       <Box sx={{ maxWidth: 1000, mx: "auto" }}>
         {/* Header */}
         <Button
-          href="/"
+          href="/?choose=1"
           startIcon={<ArrowBackIcon />}
           sx={{ mb: 3, fontWeight: 600, textTransform: "none" }}
         >
-          Back to Home
+          Choose Portfolio View
         </Button>
 
         <Box sx={{ textAlign: "center", mb: 6 }}>
+          <Avatar
+            src="/assets/Arie_Profile_Pic_Night.jpg"
+            alt="Arie DeKraker"
+            sx={{
+              width: { xs: 120, md: 150 },
+              height: { xs: 120, md: 150 },
+              mx: "auto",
+              mb: 2,
+              border: darkMode
+                ? "3px solid #81c784"
+                : "3px solid #2e7d32",
+              boxShadow: 4,
+              "& img": { objectPosition: "50% 58%" },
+            }}
+          />
           <CodeIcon
             sx={{
               fontSize: 48,
@@ -87,8 +108,11 @@ export default function SoftwareEngineeringPage() {
           </Typography>
         </Box>
 
+        <FeaturedProject focus="software" />
+
         {/* Relevant Skills */}
         <Typography
+          id="skills"
           variant="h5"
           sx={{
             fontWeight: 700,
@@ -148,10 +172,13 @@ export default function SoftwareEngineeringPage() {
         </Box>
 
         {/* Experience filtered to software-engineering */}
-        <Experience filter="software-engineering" />
+        <Box id="experience">
+          <Experience filter="software-engineering" />
+        </Box>
 
         {/* Education */}
         <Typography
+          id="education"
           variant="h5"
           sx={{
             fontWeight: 700,
@@ -194,6 +221,7 @@ export default function SoftwareEngineeringPage() {
         {sweProjects.length > 0 && (
           <>
             <Typography
+              id="projects"
               variant="h5"
               sx={{
                 fontWeight: 700,

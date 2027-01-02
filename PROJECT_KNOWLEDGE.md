@@ -76,6 +76,20 @@ in the backend service or GitHub Actions environment where required.
 
 ## 4. Integration and route map
 
+### Portfolio focus views
+
+- `/` is a first-visit dark landing chooser for the Software Engineering and
+  Data Analytics / Data Science views. The selection is stored in
+  `localStorage` and subsequent visits redirect to the selected route.
+- `/software-engineering` and `/data-science` are the two canonical portfolio
+  views. Each page owns its field-specific featured project and filters project
+  metadata by `category`.
+- The fixed top bar switches between these views and persists the active choice.
+  Project entries marked `both` can appear in both views; all others should
+  remain limited to the matching discipline.
+- `/personal-projects` is filtered using the persisted focus. Shared focus
+  helpers live in `src/portfolioFocus.js`.
+
 ### Contact
 
 - `/contact`: obtains a reCAPTCHA v3 token and sends an EmailJS request.
@@ -154,6 +168,18 @@ The GitHub Actions secrets required by the workflow are:
   “Create .env file” step
 
 ## 6. Embedded subprojects
+
+### Connected Infotainment Bridge
+
+- Android project: `projects/connected_infotainment_bridge/android/`.
+- Build with `cd projects/connected_infotainment_bridge/android && ./gradlew assembleDebug`.
+- The verified evaluation APK is copied to
+  `public/downloads/Connected-Infotainment-Bridge-v1.0.apk` and exposed from
+  the project detail page.
+- `app.yaml` has an exact APK handler to preserve the Android package MIME type
+  and force a safe attachment download.
+- The native C++ lifecycle tests run independently from the Android UI and
+  should continue to pass before republishing the APK.
 
 ### RAG Ops
 

@@ -16,6 +16,8 @@ class NativeSessionEngine : AutoCloseable {
 
     fun disconnect(): SessionSnapshot = parseSnapshot(nativeAction(handle, 2))
 
+    fun simulateFault(): SessionSnapshot = parseSnapshot(nativeAction(handle, 3))
+
     override fun close() {
         if (handle != 0L) {
             nativeDestroy(handle)

@@ -87,6 +87,10 @@ Java_com_arie_infotainmentbridge_NativeSessionEngine_nativeAction(
       return summarize(env, engine->restore());
     case 2:
       return summarize(env, engine->disconnect());
+    case 3:
+      return summarize(
+          env,
+          engine->fail("Protocol fault simulated: phone acknowledgement timed out"));
     default:
       return summarize(env, engine->snapshot());
   }

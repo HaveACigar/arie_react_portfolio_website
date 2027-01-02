@@ -8,13 +8,16 @@ import ScienceIcon from "@mui/icons-material/Science";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import { ThemeContext } from "../../context";
 import { personalProjects } from "../../data";
+import {
+  getStoredPortfolioFocus,
+  isProjectInFocus,
+  PORTFOLIO_FOCUSES,
+} from "../../portfolioFocus";
 import { getProjectInsight, getProjectTypes } from "./projectInsights";
 import "./personalProjects.scss";
 
 /**
- * PersonalProjects — Landing page listing all self-directed Data Science
- * portfolio projects. Each card links to a dedicated detail page and
- * optionally to the GitHub repository.
+ * Landing page for self-directed projects in the active portfolio focus.
  *
  * Route: /personal-projects
  */
@@ -23,10 +26,15 @@ export default function PersonalProjects() {
   const darkMode = theme.state.darkMode;
   const [query, setQuery] = useState("");
   const [selectedType, setSelectedType] = useState("All");
-  const projectTypes = useMemo(() => getProjectTypes(personalProjects), []);
+  const focus = getStoredPortfolioFocus();
+  const focusedProjects = useMemo(
+    () => personalProjects.filter((project) => isProjectInFocus(project, focus)),
+    [focus]
+  );
+  const projectTypes = useMemo(() => getProjectTypes(focusedProjects), [focusedProjects]);
   const visibleProjects = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-    return personalProjects.filter((project) => {
+    return focusedProjects.filter((project) => {
       const insight = getProjectInsight(project);
       const typeMatch = selectedType === "All" || insight.type === selectedType;
       const searchText = [
@@ -39,7 +47,7 @@ export default function PersonalProjects() {
       ].join(" ").toLowerCase();
       return typeMatch && (!normalizedQuery || searchText.includes(normalizedQuery));
     });
-  }, [query, selectedType]);
+  }, [focusedProjects, query, selectedType]);
 
   return (
     <Box
@@ -56,7 +64,7 @@ export default function PersonalProjects() {
         {/* Back navigation */}
         <Button
           component={Link}
-          to="/"
+          to={focus ? `${PORTFOLIO_FOCUSES[focus].path}#projects` : "/?choose=1"}
           startIcon={<ArrowBackIcon />}
           sx={{ mb: 3, fontWeight: 600, textTransform: "none" }}
         >
@@ -76,7 +84,7 @@ export default function PersonalProjects() {
             variant="h3"
             sx={{ fontWeight: 800, mb: 1 }}
           >
-            My Personal Projects
+            {focus ? `${PORTFOLIO_FOCUSES[focus].label} Projects` : "My Personal Projects"}
           </Typography>
           <Typography
             variant="body1"
@@ -87,9 +95,8 @@ export default function PersonalProjects() {
               lineHeight: 1.7,
             }}
           >
-            Explore the decision each project supports, the evidence it produces,
-            and the audience it helps. Search by outcome or filter by capability
-            to find the most relevant work quickly.
+            Explore only the projects relevant to your selected portfolio view,
+            including the decision each supports and the evidence it produces.
           </Typography>
         </Box>
 
@@ -125,7 +132,7 @@ export default function PersonalProjects() {
             ))}
           </Stack>
           <Typography variant="caption" sx={{ mt: 1.5, display: "block", color: darkMode ? "#94a3b8" : "#64748b" }}>
-            Showing {visibleProjects.length} of {personalProjects.length} projects
+            Showing {visibleProjects.length} of {focusedProjects.length} projects
           </Typography>
         </Paper>
 

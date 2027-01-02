@@ -66,9 +66,28 @@ ctest --test-dir build --output-on-failure
 
 ## Android build
 
-Open `android/` in Android Studio and sync Gradle. The app targets Android 35
-and builds the JNI bridge with the Android NDK. The main screen includes wired
-buttons for Wi-Fi, Bluetooth, interruption, recovery, and disconnect scenarios.
+Open `android/` in Android Studio and sync Gradle, or build from the command line:
+
+```bash
+cd android
+./gradlew assembleDebug
+```
+
+The output is `android/app/build/outputs/apk/debug/app-debug.apk`.
+The app targets Android 35 and builds the JNI bridge with the Android NDK.
+
+## Recruiter test flow
+
+1. Connect Android Auto over Wi-Fi, CarPlay over USB, or Android Auto over
+   Bluetooth.
+2. Interrupt the active session to model a navigation prompt taking media focus.
+3. Restore projection media and confirm the session returns to `Projecting`.
+4. Simulate a protocol acknowledgement timeout and inspect the red fault state.
+5. Disconnect safely and review the on-device session trace.
+
+The downloadable debug APK is intended for portfolio evaluation. Install it on
+Android 8.0 or newer after allowing apps from the browser or file manager used
+for the download.
 
 ## Engineering notes
 

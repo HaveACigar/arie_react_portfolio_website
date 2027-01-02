@@ -4,6 +4,7 @@ import {
   Box, Typography, Paper, Chip, Button, Divider, TextField,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import DownloadIcon from "@mui/icons-material/Download";
 import ScienceIcon from "@mui/icons-material/Science";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import GitHubIcon from "@mui/icons-material/GitHub";
@@ -13,6 +14,7 @@ import EmbeddedAppFrame from "./EmbeddedAppFrame";
 import StorytellingGuide from "./StorytellingGuide";
 import "./personalProjects.scss";
 import { getProjectInsight } from "./projectInsights";
+import InfotainmentDemo from "./InfotainmentDemo";
 
 export default function PersonalProjectDetailPage() {
   const { projectId } = useParams();
@@ -20,6 +22,7 @@ export default function PersonalProjectDetailPage() {
   const darkMode = theme.state.darkMode;
 
   const project = personalProjects.find((item) => item.id === projectId);
+  const isInfotainmentProject = project?.id === "connected-infotainment-bridge";
   const isAgenticCopilotProject = project?.id === "agentic-claims-communication-copilot";
   const [predInputs, setPredInputs] = useState(() => project?.samplePayload ? { ...project.samplePayload } : {});
   const [predResult, setPredResult] = useState(null);
@@ -150,6 +153,18 @@ export default function PersonalProjectDetailPage() {
                 {liveDemoLabel}
               </Button>
             )}
+            {project.downloadUrl && (
+              <Button
+                href={project.downloadUrl}
+                download
+                variant="contained"
+                color="success"
+                startIcon={<DownloadIcon />}
+                sx={{ textTransform: "none", fontWeight: 600 }}
+              >
+                Download Android APK
+              </Button>
+            )}
             <Chip
               label={project.status}
               sx={{
@@ -161,6 +176,10 @@ export default function PersonalProjectDetailPage() {
             />
           </Box>
         </Box>
+
+        {isInfotainmentProject && project.downloadUrl && (
+          <InfotainmentDemo darkMode={darkMode} apkUrl={project.downloadUrl} />
+        )}
 
         <Divider sx={{ mb: 5, borderColor: darkMode ? "#444" : "#e0e0e0" }} />
 

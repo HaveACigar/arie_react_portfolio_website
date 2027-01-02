@@ -12,5 +12,7 @@ class ProjectionRepository : AutoCloseable {
 
     fun disconnect(): SessionSnapshot = engine.disconnect()
 
+    fun simulateProtocolFault(): SessionSnapshot = engine.simulateFault()
+
     override fun close() = engine.close()
 }

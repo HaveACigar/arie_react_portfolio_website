@@ -8,11 +8,25 @@ import PlayCircleOutlineIcon from "@mui/icons-material/PlayCircleOutline";
 import { ThemeContext } from "../../context";
 import { personalProjects } from "../../data";
 
-export default function FeaturedProject() {
+const FEATURED_PROJECTS = {
+  software: {
+    id: "connected-infotainment-bridge",
+    eyebrow: "Featured Software Engineering Build",
+    proof: "Android, native integration, connectivity, and product debugging",
+  },
+  data: {
+    id: "snowflake-finance-ai-command-center",
+    eyebrow: "Featured Data & AI Build",
+    proof: "Analytics engineering, decision intelligence, and applied AI",
+  },
+};
+
+export default function FeaturedProject({ focus = "software" }) {
   const theme = useContext(ThemeContext);
   const darkMode = theme.state.darkMode;
+  const featured = FEATURED_PROJECTS[focus] || FEATURED_PROJECTS.software;
 
-  const project = personalProjects.find((item) => item.id === "connected-infotainment-bridge");
+  const project = personalProjects.find((item) => item.id === featured.id);
 
   if (!project) {
     return null;
@@ -72,7 +86,7 @@ export default function FeaturedProject() {
                 letterSpacing: 1.4,
               }}
             >
-              Featured Connected Systems Build
+              {featured.eyebrow}
             </Typography>
           </Box>
 
@@ -174,7 +188,7 @@ export default function FeaturedProject() {
           </Box>
           <Chip
             icon={<RocketLaunchIcon />}
-            label="Start here for Android, native integration, connectivity, and product debugging"
+            label={`Start here for ${featured.proof}`}
             sx={{ mt: 2.5, fontWeight: 700 }}
           />
         </Box>

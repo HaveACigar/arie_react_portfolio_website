@@ -366,9 +366,11 @@ export const personalProjects = [
       "Treats audio focus, transport compatibility, fault recovery, and diagnostics as first-class product states rather than incidental implementation details.",
       "Provides a portable native test suite and explicit event log, supporting rapid code review and vehicle-bench debugging workflows.",
     ],
-    status: "Complete",
+    status: "In Progress",
     category: "software-engineering",
     github: "https://github.com/HaveACigar/connected-infotainment-bridge",
+    downloadUrl: "/downloads/Connected-Infotainment-Bridge-v1.0.apk",
+    liveDemoLabel: "Install Android Demo",
     route: "/personal-projects/connected-infotainment-bridge",
     architectureFlow: [
       {
@@ -405,8 +407,8 @@ export const personalProjects = [
       },
       {
         title: "Verification",
-        value: "Portable Native Tests",
-        detail: "The C++ core can be built and exercised outside Android, shortening the feedback loop before device or vehicle testing.",
+        value: "APK + Native Tests",
+        detail: "Recruiters can install the Android demo or use the in-browser simulator, while the C++ core remains independently testable.",
       },
     ],
     highlights: [
@@ -415,6 +417,7 @@ export const personalProjects = [
       "The audio-focus state machine handles interruption and restoration explicitly, reducing the risk of silent playback or ambiguous ownership after navigation prompts.",
       "Protocol-neutral adapters for CarPlay and Android Auto keep transport policy testable while leaving room for certified SDK integrations in production.",
       "Native event traces and fault states make connectivity and lifecycle defects easier to isolate during desktop, device, and vehicle-level testing.",
+      "The downloadable Android demo lets reviewers test Android Auto, CarPlay, USB, Bluetooth, Wi-Fi, interruption, recovery, and fault handling directly.",
     ],
   },
   {
@@ -550,7 +553,7 @@ export const personalProjects = [
       "Production API Engineering",
     ],
     status: "Complete",
-    category: "data-science",
+    category: "both",
     github: "https://github.com/HaveACigar/arie_react_portfolio_website",
     route: "/personal-projects/rag-ops-platform",
     highlights: [

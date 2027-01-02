@@ -1,15 +1,20 @@
 import "./topbar.scss";
-import PersonIcon from "@mui/icons-material/Person";
-import MailIcon from "@mui/icons-material/Mail";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import LinkedInIcon from "@mui/icons-material/LinkedIn";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import AnalyticsOutlinedIcon from "@mui/icons-material/AnalyticsOutlined";
+import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
 import { useState, useContext } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ThemeContext } from "../../context";
+import {
+    getPortfolioFocusFromPath,
+    PORTFOLIO_FOCUSES,
+    setStoredPortfolioFocus,
+} from "../../portfolioFocus";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -20,13 +25,14 @@ import List from "@mui/material/List";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
 import Divider from "@mui/material/Divider";
+import Button from "@mui/material/Button";
 
 // Navigation links shown in the hamburger menu
 const NAV_LINKS = [
     { label: "Home", to: "/", anchor: null },
-    { label: "Featured RAG Project", to: "/personal-projects/rag-ops-platform", anchor: null },
+    { label: "Featured Project", to: "/personal-projects/rag-ops-platform", anchor: null },
     { label: "AI Assistant", to: "/assistant", anchor: null },
-    { label: "About Me", to: "/", anchor: "#aboutMe" },
+    { label: "About Me", to: "/aboutme", anchor: null },
     { label: "Skills", to: "/", anchor: "#skills" },
     { label: "Experience", to: "/", anchor: "#experience" },
     { label: "Education", to: "/", anchor: "#education" },
@@ -43,7 +49,29 @@ export default function Topbar() {
     const theme = useContext(ThemeContext);
     const darkMode = theme.state.darkMode;
     const location = useLocation();
+    const navigate = useNavigate();
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const activeFocus = getPortfolioFocusFromPath(location.pathname);
+    const activePath = activeFocus
+        ? PORTFOLIO_FOCUSES[activeFocus].path
+        : PORTFOLIO_FOCUSES.software.path;
+    const navLinks = NAV_LINKS.map((link) => {
+        if (link.label === "Home") {
+            return { ...link, to: activePath };
+        }
+        if (link.label === "Featured Project") {
+            return {
+                ...link,
+                to: activeFocus === "data"
+                    ? "/personal-projects/snowflake-finance-ai-command-center"
+                    : "/personal-projects/connected-infotainment-bridge",
+            };
+        }
+        if (link.anchor) {
+            return { ...link, to: `${activePath}${link.anchor}` };
+        }
+        return link;
+    });
 
     const handleClick = () => {
         theme.dispatch({ type: "TOGGLE" });
@@ -51,14 +79,18 @@ export default function Topbar() {
 
     const handleNavClick = (link) => {
         setDrawerOpen(false);
-        // If the link targets an anchor on the homepage and we're already on /,
-        // scroll to it. Otherwise React Router will navigate first.
-        if (link.anchor && location.pathname === "/") {
+        // Scroll directly when the target section is already in the active view.
+        if (link.anchor && location.pathname === activePath) {
             setTimeout(() => {
                 const el = document.querySelector(link.anchor);
                 if (el) el.scrollIntoView({ behavior: "smooth" });
             }, 100);
         }
+    };
+
+    const switchFocus = (focus) => {
+        setStoredPortfolioFocus(focus);
+        navigate(PORTFOLIO_FOCUSES[focus].path);
     };
 
     return (
@@ -96,7 +128,7 @@ export default function Topbar() {
                 {/* Center content */}
                 <Stack
                     direction="row"
-                    spacing={{ xs: 1, md: 3 }}
+                    spacing={{ xs: 1, md: 1.5 }}
                     alignItems="center"
                     sx={{
                         flex: 1,
@@ -109,15 +141,72 @@ export default function Topbar() {
                         border: darkMode ? '1px solid rgba(148, 163, 184, 0.16)' : '1px solid rgba(148, 163, 184, 0.24)',
                     }}
                 >
-                    <Stack direction="row" spacing={1} alignItems="center" className="itemContainer" sx={{ display: { xs: 'none', md: 'flex' } }}>
-                        <PersonIcon fontSize="small" />
-                        <Typography variant="body2" noWrap>+1(734)945-3869</Typography>
-                    </Stack>
-                    <Stack direction="row" spacing={1} alignItems="center" className="itemContainer" sx={{ display: { xs: 'none', md: 'flex' } }}>
-                        <MailIcon fontSize="small" />
-                        <Typography variant="body2" noWrap>ariedekraker@gmail.com</Typography>
-                    </Stack>
-                    <Stack direction="row" spacing={0} alignItems="center">
+                    <Box
+                        role="group"
+                        aria-label="Switch portfolio focus"
+                        sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 0.5,
+                            p: 0.5,
+                            borderRadius: 999,
+                            bgcolor: "#07111f",
+                            border: "1px solid rgba(148, 163, 184, 0.42)",
+                            boxShadow: "0 7px 20px rgba(2, 8, 23, 0.26)",
+                        }}
+                    >
+                        <Button
+                            onClick={() => switchFocus("data")}
+                            aria-pressed={activeFocus === "data"}
+                            startIcon={<AnalyticsOutlinedIcon sx={{ display: { xs: "none", sm: "block" } }} />}
+                            size="small"
+                            sx={{
+                                minWidth: 0,
+                                px: { xs: 1.05, sm: 1.6 },
+                                py: 0.75,
+                                color: activeFocus === "data" ? "#06101f" : "#e2e8f0",
+                                bgcolor: activeFocus === "data" ? "#60a5fa" : "transparent",
+                                border: "1px solid transparent",
+                                "&:hover": {
+                                    bgcolor: activeFocus === "data" ? "#60a5fa" : "rgba(96, 165, 250, 0.13)",
+                                    borderColor: "rgba(96, 165, 250, 0.35)",
+                                },
+                            }}
+                        >
+                            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+                                Data & Analytics
+                            </Box>
+                            <Box component="span" sx={{ display: { xs: "inline", sm: "none" } }}>
+                                Data
+                            </Box>
+                        </Button>
+                        <Button
+                            onClick={() => switchFocus("software")}
+                            aria-pressed={activeFocus === "software"}
+                            startIcon={<CodeRoundedIcon sx={{ display: { xs: "none", sm: "block" } }} />}
+                            size="small"
+                            sx={{
+                                minWidth: 0,
+                                px: { xs: 1.05, sm: 1.6 },
+                                py: 0.75,
+                                color: activeFocus === "software" ? "#06130b" : "#e2e8f0",
+                                bgcolor: activeFocus === "software" ? "#4ade80" : "transparent",
+                                border: "1px solid transparent",
+                                "&:hover": {
+                                    bgcolor: activeFocus === "software" ? "#4ade80" : "rgba(74, 222, 128, 0.13)",
+                                    borderColor: "rgba(74, 222, 128, 0.35)",
+                                },
+                            }}
+                        >
+                            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+                                Software
+                            </Box>
+                            <Box component="span" sx={{ display: { xs: "inline", sm: "none" } }}>
+                                SWE
+                            </Box>
+                        </Button>
+                    </Box>
+                    <Stack direction="row" spacing={0} alignItems="center" sx={{ display: { xs: 'none', md: 'flex' } }}>
                         <Tooltip title="LinkedIn" arrow>
                             <IconButton href="https://www.linkedin.com/in/arie-dekraker/" target="_blank" rel="noopener" size="small" sx={{ '&:hover': { transform: 'translateY(-1px)' } }}>
                                 <LinkedInIcon aria-label="LinkedIn" sx={{ color: "#0a66c2", fontSize: 25 }} />
@@ -175,11 +264,11 @@ export default function Topbar() {
                 </Box>
                 <Divider sx={{ borderColor: darkMode ? "#333" : "#e0e0e0" }} />
                 <List>
-                    {NAV_LINKS.map((link) => (
+                    {navLinks.map((link) => (
                         <ListItemButton
                             key={link.label}
                             component={Link}
-                            to={link.anchor ? `/${link.anchor}` : link.to}
+                            to={link.to}
                             onClick={() => handleNavClick(link)}
                             sx={{
                                 "&:hover": {

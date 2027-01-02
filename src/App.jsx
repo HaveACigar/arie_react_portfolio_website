@@ -3,17 +3,11 @@ import { BrowserRouter as Router, Navigate, Route, Routes, useLocation } from 'r
 import ChatAssistantPage from "./components/chat/ChatAssistantPage";
 import MastersProjects from './components/mastersprojects/MastersProjects';
 import Contact from "./components/contact/Contact";
-import Intro from "./components/intro/Intro";
 import Topbar from "./components/topbar/Topbar";
 import AboutMe from "./components/aboutme/AboutMe";
-import Skills from "./components/skills/Skills";
-import FeaturedProject from "./components/featuredproject/FeaturedProject";
-import Experience from "./components/experience/Experience";
-import Education from "./components/education/Education";
-import Projects from "./components/projects/Projects";
 import Footer from "./components/footer/Footer";
-import RecruiterJourney from "./components/RecruiterJourney";
 import PortfolioWorks from "./components/PortfolioWorks";
+import FocusLanding from "./components/FocusLanding";
 import DataSciencePage from "./components/specialty/DataSciencePage";
 import SoftwareEngineeringPage from "./components/specialty/SoftwareEngineeringPage";
 import PersonalProjects from "./components/personalprojects/PersonalProjects";
@@ -52,6 +46,13 @@ function ScrollRevealObserver() {
   const location = useLocation();
 
   useEffect(() => {
+    if (location.hash) {
+      const scrollToAnchor = window.setTimeout(() => {
+        document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
+      }, 0);
+      return () => window.clearTimeout(scrollToAnchor);
+    }
+
     const sections = document.querySelectorAll(".modern-section");
     if (!sections.length) return undefined;
 
@@ -76,7 +77,7 @@ function ScrollRevealObserver() {
     });
 
     return () => observer.disconnect();
-  }, [location.pathname]);
+  }, [location.hash, location.pathname]);
 
   return null;
 }
@@ -91,22 +92,7 @@ function App() {
         <Router>
           <ScrollRevealObserver />
           <Routes>
-          <Route path="/" element={
-            <>
-              <Topbar/>
-              <div className="sections home-sections">
-                <Intro/>
-                <RecruiterJourney darkMode={darkMode} />
-                <FeaturedProject/>
-                <AboutMe/>
-                <Skills/>
-                <Experience/>
-                <Education/>
-                <Projects/>
-              </div>
-              <Footer/>
-            </>
-          } />
+          <Route path="/" element={<FocusLanding />} />
           <Route path="/aboutme" element={
             <>
               <Topbar/>

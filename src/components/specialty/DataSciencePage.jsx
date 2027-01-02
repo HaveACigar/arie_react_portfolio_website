@@ -1,10 +1,12 @@
-import { useContext } from "react";
-import { Box, Typography, Button, Chip, Paper } from "@mui/material";
+import { useContext, useEffect } from "react";
+import { Avatar, Box, Typography, Button, Chip, Paper } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ScienceIcon from "@mui/icons-material/Science";
 import { ThemeContext } from "../../context";
 import { projects, skills, education, personalProjects } from "../../data";
 import Experience from "../experience/Experience";
+import FeaturedProject from "../featuredproject/FeaturedProject";
+import { isProjectInFocus, setStoredPortfolioFocus } from "../../portfolioFocus";
 import "./specialtyPage.scss";
 
 const DS_SKILL_CATEGORIES = [
@@ -18,16 +20,16 @@ export default function DataSciencePage() {
   const theme = useContext(ThemeContext);
   const darkMode = theme.state.darkMode;
 
+  useEffect(() => {
+    setStoredPortfolioFocus("data");
+  }, []);
+
   const dsSkills = skills.filter((s) => DS_SKILL_CATEGORIES.includes(s.category));
   const schoolDataScienceProjects = projects.filter(
     (p) => p.category === "data-science" || p.category === "both"
   );
   const featuredPersonalProjects = personalProjects.filter(
-    (p) =>
-      p.id === "rag-ops-platform" ||
-      p.id === "agentic-claims-communication-copilot" ||
-      p.id === "supervised-ml-pipeline" ||
-      p.id === "eda-visualization-dashboard"
+    (project) => isProjectInFocus(project, "data")
   );
 
   const dsProjects = [
@@ -49,14 +51,29 @@ export default function DataSciencePage() {
       <Box sx={{ maxWidth: 1000, mx: "auto" }}>
         {/* Header */}
         <Button
-          href="/"
+          href="/?choose=1"
           startIcon={<ArrowBackIcon />}
           sx={{ mb: 3, fontWeight: 600, textTransform: "none" }}
         >
-          Back to Home
+          Choose Portfolio View
         </Button>
 
         <Box sx={{ textAlign: "center", mb: 6 }}>
+          <Avatar
+            src="/assets/Arie_Profile_Pic_Night.jpg"
+            alt="Arie DeKraker"
+            sx={{
+              width: { xs: 120, md: 150 },
+              height: { xs: 120, md: 150 },
+              mx: "auto",
+              mb: 2,
+              border: darkMode
+                ? "3px solid #90caf9"
+                : "3px solid #1976d2",
+              boxShadow: 4,
+              "& img": { objectPosition: "50% 58%" },
+            }}
+          />
           <ScienceIcon
             sx={{
               fontSize: 48,
@@ -90,8 +107,11 @@ export default function DataSciencePage() {
           </Typography>
         </Box>
 
+        <FeaturedProject focus="data" />
+
         {/* Relevant Skills */}
         <Typography
+          id="skills"
           variant="h5"
           sx={{
             fontWeight: 700,
@@ -151,10 +171,13 @@ export default function DataSciencePage() {
         </Box>
 
         {/* Experience filtered to data-science */}
-        <Experience filter="data-science" />
+        <Box id="experience">
+          <Experience filter="data-science" />
+        </Box>
 
         {/* Education */}
         <Typography
+          id="education"
           variant="h5"
           sx={{
             fontWeight: 700,
@@ -202,6 +225,7 @@ export default function DataSciencePage() {
 
         {/* Projects filtered to data-science */}
         <Typography
+          id="projects"
           variant="h5"
           sx={{
             fontWeight: 700,

@@ -4,6 +4,16 @@ automatic_scaling:
   max_instances: 2
 
 handlers:
+  - url: /downloads/Connected-Infotainment-Bridge-v1\.0\.apk
+    static_files: build/downloads/Connected-Infotainment-Bridge-v1.0.apk
+    upload: build/downloads/Connected-Infotainment-Bridge-v1\.0\.apk
+    mime_type: application/vnd.android.package-archive
+    secure: always
+    http_headers:
+      Strict-Transport-Security: "max-age=31536000; includeSubDomains"
+      X-Content-Type-Options: "nosniff"
+      Content-Disposition: "attachment; filename=Connected-Infotainment-Bridge-v1.0.apk"
+
   # Keep canonical resume fresh after deploys (avoid stale CDN/browser caching)
   - url: /Arie_Resume\.pdf
     static_files: build/Arie_Resume.pdf
